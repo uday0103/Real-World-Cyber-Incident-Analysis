@@ -43,6 +43,10 @@ Each incident analysis follows a consistent structure:
 
 Each lab now includes a self-contained synthetic KQL exercise with expected sample observations. The exercises remain pending until they are run and actual query output or screenshots are saved. Expected sample observations are not execution evidence, and documentation being present does not mean a lab has been completed.
 
+## Lab execution
+
+See [Lab Execution Guide](LAB-EXECUTION-GUIDE.md) for steps to run the self-contained synthetic KQL exercises and capture evidence. Expected output is not execution evidence.
+
 ## Research and accuracy
 
 This is an independent learning project based on publicly available information. Public reports may not disclose internal logs, forensic evidence, the full attack path, or confirmed security control failures.
