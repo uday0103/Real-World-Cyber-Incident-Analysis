@@ -36,6 +36,7 @@ Each incident analysis follows a consistent structure:
 | [Incident 04](Incident-04/findings.md) · [Lab](Incident-04/lab.md) | Yotpo Supply-Chain Incident Affecting Kmart Customer Data | Findings and lab documented |
 | [Incident 05](Incident-05/findings.md) · [Lab](Incident-05/lab.md) | Queensland Health MAPLE Third-Party Platform Breach | Findings and lab documented |
 | [Incident 06](Incident-06/findings.md) · [Lab](Incident-06/lab.md) | Binance Cryptocurrency Theft Following DevOps Endpoint Compromise | Findings and lab documented |
+| [Incident 07](Incident-07/findings.md) · [Lab](Incident-07/lab.md) | Optimizely Web Client-Side Supply-Chain Attack | Findings and lab documented |
 
 The practical labs are marked as planned until the exercises have been run and actual results or screenshots have been saved. Documentation being present does not mean the lab has been completed.
 
