@@ -229,3 +229,24 @@ Do not mark this lab complete until you have run the queries and recorded your o
 - [Microsoft Defender XDR advanced hunting](https://learn.microsoft.com/defender-xdr/advanced-hunting-overview)
 - [Microsoft Sentinel documentation](https://learn.microsoft.com/azure/sentinel/)
 - [MITRE ATT&CK](https://attack.mitre.org/)
+
+## Reproducible Exercise — Synthetic Endpoint, Identity and Deployment Events
+
+The Defender and Entra queries above require connected data sources. Run this self-contained query to practise correlation using fictional events only.
+
+```kusto
+let Events = datatable(TimeGenerated:datetime, Source:string, Device:string, Identity:string, EventType:string, Detail:string)
+[
+ datetime(2026-12-25T13:00:00Z), "Endpoint", "DEV-LAB-01", "developer-lab", "Process", "python.exe launched from project workspace",
+ datetime(2026-12-25T13:02:00Z), "Endpoint", "DEV-LAB-01", "developer-lab", "File", "developer config file modified",
+ datetime(2026-12-25T13:04:00Z), "Network", "DEV-LAB-01", "developer-lab", "Connection", "python.exe connected to 203.0.113.120",
+ datetime(2026-12-25T13:10:00Z), "Identity", "WORKSTATION-02", "developer-lab", "SignIn", "Successful sign-in from second workstation",
+ datetime(2026-12-25T13:14:00Z), "DeploymentAudit", "CI-LAB-01", "build-admin-lab", "Deployment", "Container deployment initiated"
+];
+Events
+| order by TimeGenerated asc
+```
+
+**Expected synthetic result:** Five events appear in chronological order across endpoint, network, identity and deployment sources. The timeline suggests follow-up questions but does not prove the developer endpoint caused the deployment. Correlation requires matching identifiers, approvals and supporting logs.
+
+**Evidence to save:** Timeline screenshot and a note identifying which link in the scenario remains unproven.
