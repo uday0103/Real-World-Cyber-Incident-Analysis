@@ -251,3 +251,23 @@ Do not mark this lab complete until queries have been run and actual results hav
 - [Microsoft Entra sign-in logs](https://learn.microsoft.com/entra/identity/monitoring-health/concept-sign-ins)
 - [Microsoft Entra audit logs](https://learn.microsoft.com/entra/identity/monitoring-health/concept-audit-logs)
 - [Microsoft Sentinel documentation](https://learn.microsoft.com/azure/sentinel/)
+
+## Reproducible Exercise — Synthetic Customer-Side Identity Monitoring
+
+This exercise models customer-side follow-on monitoring only. It cannot detect or reproduce the service-side API vulnerability described in the findings report. Run the self-contained query below without connecting to a real tenant.
+
+```kusto
+let Events = datatable(TimeGenerated:datetime, EventType:string, Identity:string, IPAddress:string, Detail:string)
+[
+ datetime(2026-12-25T15:00:00Z), "AdminSignIn", "admin-lab", "198.51.100.15", "Successful interactive sign-in",
+ datetime(2026-12-25T15:10:00Z), "NonInteractiveSignIn", "admin-lab", "203.0.113.15", "Token-based sign-in from new IP",
+ datetime(2026-12-25T15:12:00Z), "ServicePrincipalSignIn", "spn-monitor-lab", "203.0.113.15", "Application sign-in",
+ datetime(2026-12-25T15:20:00Z), "Audit", "admin-lab", "", "Application owner updated"
+];
+Events
+| order by TimeGenerated asc
+```
+
+**Expected synthetic result:** Four customer-side follow-on events appear in order. They are review leads only. They do not establish that the Microsoft service API was exploited; that requires Microsoft service-side evidence not represented in this lab.
+
+**Evidence to save:** Timeline screenshot and a short statement separating provider-side incident facts from customer-side monitoring.
