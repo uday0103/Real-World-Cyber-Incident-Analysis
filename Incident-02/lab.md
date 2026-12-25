@@ -223,14 +223,15 @@ let Signins = datatable(TimeGenerated:datetime, AppName:string, ServicePrincipal
  datetime(2026-12-25T09:10:00Z), "ITSM-Connector", "spn-itsm-01", "198.51.100.90", "Success",
  datetime(2026-12-25T09:20:00Z), "Payroll-App", "spn-pay-02", "192.0.2.20", "Success"
 ];
-let AppChanges = datatable(TimeGenerated:datetime, AppName:string, Operation:string, Actor:string, Result:string)
+let AppChanges = datatable(ChangeTime:datetime, AppName:string, Operation:string, Actor:string, ChangeResult:string)
 [
  datetime(2026-12-25T09:12:00Z), "ITSM-Connector", "Add service principal credentials", "admin-lab", "Success"
 ];
 Signins
 | join kind=leftouter AppChanges on AppName
-| project TimeGenerated, AppName, ServicePrincipal, IPAddress, Result, Operation, Actor
-| order by TimeGenerated asc
+| project SignInTime=TimeGenerated, ChangeTime, AppName, ServicePrincipal,
+          IPAddress, SignInResult=Result, Operation, Actor, ChangeResult
+| order by SignInTime asc
 ```
 
 **Expected synthetic result:** Four sign-in rows appear. The ITSM connector has activity from two source IPs, and the joined data shows a successful credential-add operation at 09:12 UTC. The sequence merits review but does not prove credential theft or mailbox access.
