@@ -30,16 +30,16 @@ Each incident analysis follows a consistent structure:
 
 | Incident | Topic | Documentation |
 |---|---|---|
-| [Incident 01](Incident-01/findings.md) | Cisco ASA / FTD VPN Web Server RCE — CVE-2026-131524 | Findings documented |
-| [Incident 02](Incident-02/findings.md) · [Lab](Incident-02/lab.md) | Ivanti Commercial ITSM Cloud Incident | Findings and lab documented |
-| [Incident 03](Incident-03/findings.md) · [Lab](Incident-03/lab.md) | ORLEN Cyberattack Affecting IT and Retail Services | Findings and lab documented |
-| [Incident 04](Incident-04/findings.md) · [Lab](Incident-04/lab.md) | Yotpo Supply-Chain Incident Affecting Kmart Customer Data | Findings and lab documented |
-| [Incident 05](Incident-05/findings.md) · [Lab](Incident-05/lab.md) | Queensland Health MAPLE Third-Party Platform Breach | Findings and lab documented |
-| [Incident 06](Incident-06/findings.md) · [Lab](Incident-06/lab.md) | Binance Cryptocurrency Theft Following DevOps Endpoint Compromise | Findings and lab documented |
-| [Incident 07](Incident-07/findings.md) · [Lab](Incident-07/lab.md) | Optimizely Web Client-Side Supply-Chain Attack | Findings and lab documented |
-| [Incident 08](Incident-08/findings.md) · [Lab](Incident-08/lab.md) | Microsoft Entra Connect Health Tenant Metadata Exposure | Findings and lab documented |
-| [Incident 09](Incident-09/findings.md) · [Lab](Incident-09/lab.md) | Compromised Microsoft Agent Framework Packages on PyPI | Findings and lab documented |
-| [Incident 10](Incident-10/findings.md) · [Lab](Incident-10/lab.md) | Bank of India Suspected Cybersecurity Incident | Findings and lab documented |
+| [Incident 01](Incident-01/findings.md) · [Lab](Incident-01/lab.md) | Cisco ASA / FTD VPN Web Server RCE — CVE-2026-131524 | Research documented; lab planned |
+| [Incident 02](Incident-02/findings.md) · [Lab](Incident-02/lab.md) | Ivanti Commercial ITSM Cloud Incident | Research documented; lab planned |
+| [Incident 03](Incident-03/findings.md) · [Lab](Incident-03/lab.md) | ORLEN Cyberattack Affecting IT and Retail Services | Research documented; lab planned |
+| [Incident 04](Incident-04/findings.md) · [Lab](Incident-04/lab.md) | Yotpo Supply-Chain Incident Affecting Kmart Customer Data | Research documented; lab planned |
+| [Incident 05](Incident-05/findings.md) · [Lab](Incident-05/lab.md) | Queensland Health MAPLE Third-Party Platform Breach | Research documented; lab planned |
+| [Incident 06](Incident-06/findings.md) · [Lab](Incident-06/lab.md) | Binance Cryptocurrency Theft Following DevOps Endpoint Compromise | Research documented; lab planned |
+| [Incident 07](Incident-07/findings.md) · [Lab](Incident-07/lab.md) | Optimizely Web Client-Side Supply-Chain Attack | Research documented; lab planned |
+| [Incident 08](Incident-08/findings.md) · [Lab](Incident-08/lab.md) | Microsoft Entra Connect Health Tenant Metadata Exposure | Research documented; lab planned |
+| [Incident 09](Incident-09/findings.md) · [Lab](Incident-09/lab.md) | Compromised Microsoft Agent Framework Packages on PyPI | Research documented; lab planned |
+| [Incident 10](Incident-10/findings.md) · [Lab](Incident-10/lab.md) | Bank of India Suspected Cybersecurity Incident | Research documented; lab planned |
 
 The practical labs are marked as planned until the exercises have been run and actual results or screenshots have been saved. Documentation being present does not mean the lab has been completed.
 
