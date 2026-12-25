@@ -245,3 +245,10 @@ Answer:
 **Next improvement:**
 
 Do not mark this lab complete until the exercises have been performed and actual results recorded. This lab does not execute malware or access any affected organisation's systems.
+
+## References
+
+- [Incident 09 findings report — Microsoft Agent Framework PyPI package compromise](https://github.com/uday0103/Real-World-Cyber-Incident-Analysis/blob/main/Incident-09/findings.md)
+- [OSV advisory — PYSEC-2026-4388](https://osv.dev/vulnerability/PYSEC-2026-4388)
+- [PyPI — agent-framework](https://pypi.org/project/agent-framework/)
+- [Microsoft Agent Framework repository update](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-repository-update/)
