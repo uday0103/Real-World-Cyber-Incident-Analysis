@@ -248,3 +248,10 @@ Do not run these actions against a production site as part of this learning lab.
 **Next improvement:**
 
 Do not mark this lab complete until the exercises have been run and actual results have been recorded. No Optimizely internal data is used in this lab.
+
+## References
+
+- [Incident 07 findings report — Optimizely client-side supply-chain attack](https://github.com/uday0103/Real-World-Cyber-Incident-Analysis/blob/main/Incident-07/findings.md)
+- [Optimizely security incident update](https://www.optimizely.com/field-notes/articles/web-experimentation-security-incident-update)
+- [Report URI research](https://blog.report-uri.com/worlds-largest-brands-infected-with-malware-via-optimizely/)
+- [Microsoft Sentinel documentation](https://learn.microsoft.com/azure/sentinel/)
