@@ -38,27 +38,6 @@ Each incident analysis follows a consistent structure:
 
 The practical labs are marked as planned until the exercises have been run and actual results or screenshots have been saved. Documentation being present does not mean the lab has been completed.
 
-## Repository structure
-
-```text
-Real-World-Cyber-Incident-Analysis/
-├── README.md
-├── Incident-01/
-│   └── findings.md
-├── Incident-02/
-│   ├── findings.md
-│   └── lab.md
-├── Incident-03/
-│   ├── findings.md
-│   └── lab.md
-├── Incident-04/
-│   ├── findings.md
-│   └── lab.md
-└── Incident-05/
-    ├── findings.md
-    └── lab.md
-```
-
 ## Research and accuracy
 
 This is an independent learning project based on publicly available information. Public reports may not disclose internal logs, forensic evidence, the full attack path, or confirmed security control failures.
