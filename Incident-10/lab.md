@@ -214,3 +214,8 @@ For a real banking incident, follow the organisation's approved playbooks:
 **Next improvement:**
 
 Do not mark this lab complete until you have executed the exercise and recorded actual results. All example data is synthetic.
+
+## References
+
+- [Incident 10 findings report — Bank of India suspected cybersecurity incident](https://github.com/uday0103/Real-World-Cyber-Incident-Analysis/blob/main/Incident-10/findings.md)
+- [Bank of India regulatory disclosure — NSE filing, 24 December 2026](https://nsearchives.nseindia.com/corporate/BANKINDIA2_24122026194751_SKM_36726122414200.pdf)
