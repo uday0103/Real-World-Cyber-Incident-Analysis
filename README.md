@@ -2,38 +2,41 @@
 
 An ongoing cybersecurity learning project focused on understanding publicly reported cyber incidents from a Security Operations Center (SOC) perspective.
 
-This repository documents practical findings from real-world incidents, including the technologies involved, potential security control gaps, detection approaches, prevention measures, and key technical lessons.
+This repository documents practical findings from real-world incidents, including the technologies and services involved, reported impact, possible security risks, SOC investigation approaches, prevention measures, and key technical lessons.
 
 ## Project objectives
 
-- Understand how real-world cyber incidents happen.
-- Identify the technologies, systems, and attack techniques involved.
-- Examine reported security control failures or potential gaps.
-- Explore how SOC teams could detect similar activity.
-- Understand practical prevention and mitigation measures.
-- Build practical knowledge of security monitoring and incident investigation.
+- Understand how real-world cyber incidents affect organisations and users.
+- Identify the systems, platforms, and technologies involved.
+- Separate confirmed facts from unknown details and analysis.
+- Explore how SOC teams could investigate similar activity.
+- Review practical security controls and prevention measures.
+- Build hands-on knowledge through small, defensive lab exercises.
 
 ## Analysis format
 
-Each incident analysis follows a simple, consistent structure:
+Each incident analysis follows a consistent structure:
 
-1. **What happened?** – A brief incident overview.
-2. **Technology involved** – Systems, platforms, and technologies related to the incident.
-3. **Security controls** – Reported control failures or potential security gaps.
-4. **How to detect** – Relevant logs, alerts, security tools, and investigation ideas.
-5. **How to prevent** – Practical security controls and mitigation measures.
-6. **Key learnings** – The main technical concepts learned.
-7. **Practical exercise** – A small exercise to understand or investigate the concept.
+1. **Incident overview** — what was publicly reported.
+2. **Technology and environment** — systems, platforms, and services involved.
+3. **Known facts and unknowns** — what sources confirm and what remains undisclosed.
+4. **SOC investigation approach** — logs, alerts, and evidence an analyst could review.
+5. **Security controls** — practical controls to assess and improve.
+6. **Detection ideas** — illustrative queries or investigation starting points where relevant.
+7. **Key lessons and limitations** — what can be learned without overstating the evidence.
+8. **Practical lab** — a defensive exercise using authorised or synthetic telemetry, where available.
 
 ## Incident tracker
 
-| Incident | Topic | Status |
+| Incident | Topic | Documentation |
 |---|---|---|
-| [Incident 01](Incident-01/findings.md) | Cisco ASA/FTD VPN Web Server RCE (CVE-2026-131524) | Completed |
-| Incident 02 | To be added | Planned |
-| Incident 03 | To be added | Planned |
+| [Incident 01](Incident-01/findings.md) | Cisco ASA / FTD VPN Web Server RCE — CVE-2026-131524 | Findings documented |
+| [Incident 02](Incident-02/findings.md) · [Lab](Incident-02/lab.md) | Ivanti Commercial ITSM Cloud Incident | Findings and lab documented |
+| [Incident 03](Incident-03/findings.md) · [Lab](Incident-03/lab.md) | ORLEN Cyberattack Affecting IT and Retail Services | Findings and lab documented |
+| [Incident 04](Incident-04/findings.md) · [Lab](Incident-04/lab.md) | Yotpo Supply-Chain Incident Affecting Kmart Customer Data | Findings and lab documented |
+| [Incident 05](Incident-05/findings.md) · [Lab](Incident-05/lab.md) | Queensland Health MAPLE Third-Party Platform Breach | Findings and lab documented |
 
-New analyses will be added as the learning project progresses.
+The practical labs are marked as planned until the exercises have been run and actual results or screenshots have been saved. Documentation being present does not mean the lab has been completed.
 
 ## Repository structure
 
@@ -43,19 +46,29 @@ Real-World-Cyber-Incident-Analysis/
 ├── Incident-01/
 │   └── findings.md
 ├── Incident-02/
-│   └── findings.md
+│   ├── findings.md
+│   └── lab.md
 ├── Incident-03/
-│   └── findings.md
-└── ...
+│   ├── findings.md
+│   └── lab.md
+├── Incident-04/
+│   ├── findings.md
+│   └── lab.md
+└── Incident-05/
+    ├── findings.md
+    └── lab.md
 ```
-
-Each incident folder will contain a concise report with the key findings and practical learning exercise.
 
 ## Research and accuracy
 
-This is an independent learning project based on publicly available information. Public incident reports may not disclose internal logs, forensic evidence, the complete attack path, or confirmed control failures.
+This is an independent learning project based on publicly available information. Public reports may not disclose internal logs, forensic evidence, the full attack path, or confirmed security control failures.
 
-Reported facts will be distinguished from analysis and learning assumptions. Where information is unavailable, that limitation will be stated rather than presenting speculation as fact. Practical exercises that do not use real incident data will be clearly identified as simulations.
+- Publicly reported facts are separated from analysis and investigation ideas.
+- Unknown details are identified instead of being filled with assumptions.
+- Suggested security controls are not presented as confirmed failures.
+- MITRE ATT&CK techniques are included only when public evidence supports a reasonable mapping.
+- Example queries are illustrative unless execution and results are documented.
+- Practical labs use authorised or synthetic telemetry. They do not claim access to the affected organisations' internal systems.
 
 This repository does not claim to reproduce an organisation's internal investigation or access confidential incident information.
 
@@ -63,11 +76,11 @@ This repository does not claim to reproduce an organisation's internal investiga
 
 - Aspiring SOC Analysts
 - Cybersecurity students and learners
-- Anyone interested in incident response, threat detection, and security operations
+- Anyone interested in incident response, threat detection, cloud security, and security operations
 
 ## Learning updates
 
-I share concise learning summaries on LinkedIn and link them to the corresponding analysis in this repository.
+I share concise learning summaries on LinkedIn and link them to the corresponding incident analysis and practical lab in this repository.
 
 ---
 
