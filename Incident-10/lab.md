@@ -219,3 +219,46 @@ Do not mark this lab complete until you have executed the exercise and recorded 
 
 - [Incident 10 findings report — Bank of India suspected cybersecurity incident](https://github.com/uday0103/Real-World-Cyber-Incident-Analysis/blob/main/Incident-10/findings.md)
 - [Bank of India regulatory disclosure — NSE filing, 24 December 2026](https://nsearchives.nseindia.com/corporate/BANKINDIA2_24122026194751_SKM_36726122414200.pdf)
+
+## Reproducible Exercise — Self-Contained Synthetic Banking Events
+
+The earlier custom-table examples require a prepared schema and ingested data. This query uses a local KQL datatable, so it can run in Sentinel Logs without connecting to Bank of India or using real customer information.
+
+```kusto
+let Auth = datatable(TimeGenerated:datetime, AccountId:string, EventType:string, SourceIP:string, Device:string)
+[
+ datetime(2026-12-25T09:00:00Z), "ACCT-LAB-01", "Failure", "198.51.100.24", "DEVICE-NEW",
+ datetime(2026-12-25T09:02:00Z), "ACCT-LAB-01", "Failure", "198.51.100.24", "DEVICE-NEW",
+ datetime(2026-12-25T09:04:00Z), "ACCT-LAB-01", "Success", "198.51.100.24", "DEVICE-NEW",
+ datetime(2026-12-25T09:20:00Z), "ACCT-LAB-02", "Success", "203.0.113.18", "DEVICE-KNOWN"
+];
+let Transactions = datatable(TimeGenerated:datetime, AccountId:string, EventType:string, BeneficiaryId:string, Amount:real)
+[
+ datetime(2026-12-25T09:08:00Z), "ACCT-LAB-01", "BeneficiaryAdded", "BEN-LAB-01", 0.0,
+ datetime(2026-12-25T09:12:00Z), "ACCT-LAB-01", "Transfer", "BEN-LAB-01", 48000.0,
+ datetime(2026-12-25T09:24:00Z), "ACCT-LAB-02", "Transfer", "BEN-EXISTING", 2000.0,
+ datetime(2026-12-25T09:26:00Z), "ACCT-LAB-02", "Transfer", "BEN-EXISTING", 2500.0
+];
+let NewBeneficiaries = Transactions
+| where EventType == "BeneficiaryAdded"
+| project AccountId, BeneficiaryId, BeneficiaryTime=TimeGenerated;
+let Transfers = Transactions
+| where EventType == "Transfer"
+| project AccountId, BeneficiaryId, TransferTime=TimeGenerated, Amount;
+let Correlated = NewBeneficiaries
+| join kind=inner Transfers on AccountId, BeneficiaryId
+| where TransferTime between (BeneficiaryTime .. BeneficiaryTime + 1h)
+| project AccountId, BeneficiaryId, BeneficiaryTime, TransferTime, Amount;
+Auth
+| summarize Failed=countif(EventType == "Failure"), Successful=countif(EventType == "Success")
+    by AccountId, SourceIP, Device
+| join kind=leftouter (Correlated | summarize NewBeneficiaryTransfers=count(), TotalAmount=sum(Amount) by AccountId) on AccountId
+| project AccountId, SourceIP, Device, Failed, Successful,
+          NewBeneficiaryTransfers=coalesce(NewBeneficiaryTransfers, 0),
+          TotalAmount=coalesce(TotalAmount, 0.0)
+| order by Failed desc
+```
+
+**Expected synthetic result:** ACCT-LAB-01 has two failed logins followed by one success from a new device, plus a transfer of 48,000 shortly after a new beneficiary was added. ACCT-LAB-02 has two transfers to an existing beneficiary. This is a suspicious synthetic sequence, not proof of account takeover or financial loss in the real Bank of India incident.
+
+**Evidence to save:** Query screenshot, account-level timeline and a note listing what customer verification, session and transaction approval evidence would be required.
