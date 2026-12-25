@@ -255,3 +255,24 @@ Do not mark this lab complete until the exercises have been run and actual resul
 - [Optimizely security incident update](https://www.optimizely.com/field-notes/articles/web-experimentation-security-incident-update)
 - [Report URI research](https://blog.report-uri.com/worlds-largest-brands-infected-with-malware-via-optimizely/)
 - [Microsoft Sentinel documentation](https://learn.microsoft.com/azure/sentinel/)
+
+## Reproducible Exercise — Synthetic Script Integrity and Browser Events
+
+The custom tables in the earlier examples are not built-in Sentinel tables. Use this self-contained query first; it does not require custom-table ingestion or a live website.
+
+```kusto
+let Events = datatable(TimeGenerated:datetime, EventType:string, Page:string, Actor:string, Detail:string)
+[
+ datetime(2026-12-25T14:00:00Z), "ScriptBaseline", "/checkout", "script-monitor", "Approved SHA256: aaa111",
+ datetime(2026-12-25T14:05:00Z), "ScriptObserved", "/checkout", "browser-lab", "Observed SHA256: bbb222",
+ datetime(2026-12-25T14:06:00Z), "CSPReport", "/checkout", "browser-lab", "connect-src violation; disposition=report",
+ datetime(2026-12-25T14:07:00Z), "BrowserRequest", "/checkout", "browser-lab", "Request to unapproved.example.test",
+ datetime(2026-12-25T14:12:00Z), "ProjectAudit", "project-lab", "admin-lab", "Project JavaScript edited"
+];
+Events
+| order by TimeGenerated asc
+```
+
+**Expected synthetic result:** The observed script hash differs from the baseline; the CSP event is report-only, not an enforced block; a browser request and project edit are also present. These are linked sample events, not proof of data theft or actual payment-page compromise.
+
+**Evidence to save:** Timeline screenshot and a note explaining why report-only CSP must not be described as blocking the request.
