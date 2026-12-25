@@ -244,3 +244,10 @@ Do not rotate all credentials or change production settings solely because metad
 **Next improvement:**
 
 Do not mark this lab complete until queries have been run and actual results have been recorded. This exercise does not access Microsoft's internal service telemetry or any affected tenant's confidential data.
+
+## References
+
+- [Incident 08 findings report — Microsoft Entra Connect Health metadata exposure](https://github.com/uday0103/Real-World-Cyber-Incident-Analysis/blob/main/Incident-08/findings.md)
+- [Microsoft Entra sign-in logs](https://learn.microsoft.com/entra/identity/monitoring-health/concept-sign-ins)
+- [Microsoft Entra audit logs](https://learn.microsoft.com/entra/identity/monitoring-health/concept-audit-logs)
+- [Microsoft Sentinel documentation](https://learn.microsoft.com/azure/sentinel/)
