@@ -210,3 +210,29 @@ We have prepared a set of Microsoft Sentinel queries for an Ivanti-style cloud c
   https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-sign-ins
 - Microsoft Learn — Audit logs:  
   https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-audit-logs
+
+## Reproducible Exercise — Synthetic Entra Sign-in and Audit Events
+
+The earlier workspace queries depend on tenant tables and connector schemas. Run this self-contained query first to practise correlation logic without connecting a real tenant. The events are fictional.
+
+```kusto
+let Signins = datatable(TimeGenerated:datetime, AppName:string, ServicePrincipal:string, IPAddress:string, Result:string)
+[
+ datetime(2026-12-25T09:00:00Z), "ITSM-Connector", "spn-itsm-01", "203.0.113.50", "Success",
+ datetime(2026-12-25T09:05:00Z), "ITSM-Connector", "spn-itsm-01", "203.0.113.50", "Success",
+ datetime(2026-12-25T09:10:00Z), "ITSM-Connector", "spn-itsm-01", "198.51.100.90", "Success",
+ datetime(2026-12-25T09:20:00Z), "Payroll-App", "spn-pay-02", "192.0.2.20", "Success"
+];
+let AppChanges = datatable(TimeGenerated:datetime, AppName:string, Operation:string, Actor:string, Result:string)
+[
+ datetime(2026-12-25T09:12:00Z), "ITSM-Connector", "Add service principal credentials", "admin-lab", "Success"
+];
+Signins
+| join kind=leftouter AppChanges on AppName
+| project TimeGenerated, AppName, ServicePrincipal, IPAddress, Result, Operation, Actor
+| order by TimeGenerated asc
+```
+
+**Expected synthetic result:** Four sign-in rows appear. The ITSM connector has activity from two source IPs, and the joined data shows a successful credential-add operation at 09:12 UTC. The sequence merits review but does not prove credential theft or mailbox access.
+
+**Evidence to save:** Query output, identified source-IP change, and one benign explanation to test (for example, approved vendor egress or a planned integration change).
