@@ -222,3 +222,10 @@ Do not perform these actions against production systems as part of this learning
 **Next improvement:**
 
 Do not mark this lab complete until you have run the queries and recorded your own results. No Binance internal data is available in this exercise.
+
+## References
+
+- [Incident 06 findings report — Binance DevOps endpoint compromise](https://github.com/uday0103/Real-World-Cyber-Incident-Analysis/blob/main/Incident-06/findings.md)
+- [Microsoft Defender XDR advanced hunting](https://learn.microsoft.com/defender-xdr/advanced-hunting-overview)
+- [Microsoft Sentinel documentation](https://learn.microsoft.com/azure/sentinel/)
+- [MITRE ATT&CK](https://attack.mitre.org/)
