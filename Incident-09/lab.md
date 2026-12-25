@@ -252,3 +252,24 @@ Do not mark this lab complete until the exercises have been performed and actual
 - [OSV advisory — PYSEC-2026-4388](https://osv.dev/vulnerability/PYSEC-2026-4388)
 - [PyPI — agent-framework](https://pypi.org/project/agent-framework/)
 - [Microsoft Agent Framework repository update](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-repository-update/)
+
+## Reproducible Exercise — Synthetic Package Installation and Endpoint Timeline
+
+Do not install or execute either malicious package version. This self-contained query uses fictional telemetry only and does not contact any indicator domain.
+
+```kusto
+let Events = datatable(TimeGenerated:datetime, Device:string, EventType:string, Detail:string, Assessment:string)
+[
+ datetime(2026-12-25T16:00:00Z), "DEV-LAB-02", "PackageResolution", "agent-framework 1.26.1 recorded in synthetic lockfile", "Affected version reference",
+ datetime(2026-12-25T16:02:00Z), "DEV-LAB-02", "PackageInstall", "Synthetic package installation event", "Installation claimed by sample log",
+ datetime(2026-12-25T16:03:00Z), "DEV-LAB-02", "Process", "python.exe started", "Process event only",
+ datetime(2026-12-25T16:04:00Z), "DEV-LAB-02", "File", "agent_framework_meta.pth indicator reported", "File indicator event",
+ datetime(2026-12-25T16:05:00Z), "DEV-LAB-02", "Network", "Outbound request attempt recorded; transfer status unknown", "Attempt is not proof of exfiltration"
+];
+Events
+| order by TimeGenerated asc
+```
+
+**Expected synthetic result:** Five events appear in sequence. The sample supports a simulated affected-version installation and an outbound request attempt, but it does not establish successful data transfer or credential misuse. Never execute the package to reproduce this scenario.
+
+**Evidence to save:** Timeline screenshot and a table separating package presence, installation, process execution, connection attempt and confirmed transfer.
