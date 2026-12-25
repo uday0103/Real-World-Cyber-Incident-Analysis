@@ -169,3 +169,23 @@ Complete this section only after you have run the queries and reviewed the resul
 - [Microsoft Entra sign-in logs](https://learn.microsoft.com/entra/identity/monitoring-health/concept-sign-ins)
 - [Reuters — Kmart and Yotpo incident, 19 December 2026](https://www.reuters.com/legal/litigation/australian-retailer-kmart-apologises-after-customers-hit-cyberattack-2026-12-19/)
 - [ABC News — Kmart customer data breach, 19 December 2026](https://www.abc.net.au/news/2026-12-19/kmart-yotpo-data-breach/107519640)
+
+## Reproducible Exercise — Synthetic Third-Party Application Events
+
+The production-style queries above require Entra and cloud-app connectors. This self-contained query lets you practise a supplier integration review using fictional events.
+
+```kusto
+let Events = datatable(TimeGenerated:datetime, EventType:string, AppName:string, Actor:string, IPAddress:string, Detail:string)
+[
+ datetime(2026-12-25T11:00:00Z), "ServicePrincipalSignIn", "Yotpo-Connector-Lab", "spn-yotpo-lab", "198.51.100.10", "Routine API sign-in",
+ datetime(2026-12-25T11:04:00Z), "ServicePrincipalSignIn", "Yotpo-Connector-Lab", "spn-yotpo-lab", "203.0.113.90", "Sign-in from different egress IP",
+ datetime(2026-12-25T11:06:00Z), "ApplicationAudit", "Yotpo-Connector-Lab", "admin-lab", "", "Credential added",
+ datetime(2026-12-25T11:12:00Z), "CloudActivity", "Yotpo-Connector-Lab", "spn-yotpo-lab", "203.0.113.90", "Bulk customer-record read event"
+];
+Events
+| order by TimeGenerated asc
+```
+
+**Expected synthetic result:** Four events appear. The changed egress IP, credential addition and bulk-read event form a sequence to investigate. They do not establish that a real supplier or retailer experienced these events. Customer-side logs cannot prove what happened inside the supplier platform.
+
+**Evidence to save:** Timeline screenshot and a list of supplier-side evidence to request (vendor audit logs, affected data categories, access/export records and containment timeline).
