@@ -159,3 +159,23 @@ Complete this section only after you have run the queries and reviewed the resul
 - [Queensland Health — Media statement, 22 December 2026](https://www.health.qld.gov.au/newsroom/doh-media-releases/queensland-health-media-statement)
 - [Microsoft Sentinel documentation](https://learn.microsoft.com/azure/sentinel/)
 - [Microsoft Entra sign-in logs](https://learn.microsoft.com/entra/identity/monitoring-health/concept-sign-ins)
+
+## Reproducible Exercise — Synthetic Third-Party Access Review
+
+Use this self-contained KQL dataset to practise identity and audit correlation without using Queensland Health, MAPLE or real personal information.
+
+```kusto
+let Events = datatable(TimeGenerated:datetime, EventType:string, Identity:string, Application:string, Result:string, Detail:string)
+[
+ datetime(2026-12-25T12:00:00Z), "SignIn", "staff-lab-01", "MAPLE-Portal-Lab", "Success", "Known device sign-in",
+ datetime(2026-12-25T12:05:00Z), "SignIn", "staff-lab-01", "MAPLE-Portal-Lab", "Failure", "Invalid password",
+ datetime(2026-12-25T12:08:00Z), "Audit", "admin-lab", "MAPLE-Portal-Lab", "Success", "Application permission updated",
+ datetime(2026-12-25T12:15:00Z), "DataAccess", "integration-lab", "MAPLE-Portal-Lab", "Success", "Bulk record query - sample event"
+];
+Events
+| order by TimeGenerated asc
+```
+
+**Expected synthetic result:** Four events appear in order, including an application permission change and a bulk-query event. The dataset does not prove that personal data was viewed or extracted. In a real investigation, request supplier-side access and export records and validate the data scope with the platform owner.
+
+**Evidence to save:** Timeline screenshot, telemetry-gap list and a short evidence-based assessment.
