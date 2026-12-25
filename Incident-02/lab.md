@@ -1,32 +1,36 @@
 # Incident 02 — SOC Investigation Lab
 
-**Incident:** Ivanti Commercial ITSM Cloud Security Incident  
+**Incident:** Ivanti ITSM Cloud Security Incident  
 **Incident ID:** TL-2026-003  
-**Lab type:** Defensive investigation / query-writing exercise  
-**Status:** Queries prepared; execution and validation results not yet supplied.
+**Lab focus:** Microsoft Sentinel, cloud application sign-ins and application changes  
+**Current status:** Queries written. Results have not yet been shared or checked.
 
-## Lab objective
+> **Important:** We prepared these queries during the exercise. We have not recorded any results from a live Sentinel workspace. Do not say that the queries were run or that they detected an attack. Use a test tenant or made-up sample logs only. Never use real exposed credentials.
 
-Practise a SOC investigation workflow for suspected misuse of customer integration credentials and cloud application identities. The exercise focuses on Microsoft Entra service-principal sign-ins, application credential changes, mailbox access, and event timeline construction.
+## Lab goal
 
-> **Evidence and safety note:** The queries below were prepared as investigation examples during this exercise. No Sentinel query output, live tenant evidence, or confirmed detection result has been provided. Do not describe these queries as executed, tested, or validated. Use a test tenant or simulated logs only. Do not use real exposed credentials.
+Learn how a SOC analyst can check whether an application identity is being used in an unusual way. We will review:
+- Application sign-ins.
+- Changes to application secrets and certificates.
+- Mailbox access.
+- The order of events in a timeline.
 
-## 1. Check service-principal sign-in telemetry
+## 1. Check whether sign-in logs are available
 
-**Purpose:** Confirm whether the Sentinel workspace contains service-principal sign-in events.
+Run this query in Microsoft Sentinel:
 
 ```kusto
 AADServicePrincipalSignInLogs
 | take 10
 ```
 
-**Expected review:** Check whether the table exists and contains events. An empty result does not prove that no suspicious activity occurred; verify diagnostic settings, connector configuration, table availability, and retention.
+**What to check:** Does the table exist? Does it show events?
 
-**Result:** Not recorded — execution output not supplied.
+If there are no results, do not assume there was no attack. Check whether the right data connector is enabled, whether logs are being sent, and how long the workspace keeps them.
 
-## 2. Review repeated service-principal sign-ins
+**Result:** Not recorded. No query output has been shared yet.
 
-**Purpose:** Group sign-in activity by service principal and source IP for triage.
+## 2. Look for repeated application sign-ins
 
 ```kusto
 AADServicePrincipalSignInLogs
@@ -42,19 +46,19 @@ AADServicePrincipalSignInLogs
 | order by FailedLogins desc
 ```
 
-**Analyst review points:**
-- Unexpected source IPs or locations.
-- Repeated authentication failures.
-- New or unfamiliar applications/resources.
-- Changes from the normal integration pattern.
+**What this query does:** Groups sign-ins by service principal and counts successful and failed attempts.
 
-**Limitations:** A threshold of three attempts is only a triage heuristic. Result-code semantics and field availability should be checked in the workspace schema. An unfamiliar IP or failed sign-in alone is not proof of compromise.
+**What to look for:**
+- IP addresses that are not expected.
+- Many failed sign-ins.
+- Applications or resources that the service normally does not use.
+- A change from the application's usual sign-in pattern.
 
-**Result:** Not recorded — execution output not supplied.
+**Important:** Three attempts is only a starting point for review. An unknown IP address or failed sign-in does not prove that an account was compromised.
 
-## 3. Review application and service-principal changes
+**Result:** Not recorded. No query output has been shared yet.
 
-**Purpose:** Find potentially sensitive application changes for manual review.
+## 3. Look for changes to applications
 
 ```kusto
 AuditLogs
@@ -74,19 +78,19 @@ AuditLogs
 | order by TimeGenerated desc
 ```
 
-**Analyst review points:**
-- Client-secret or certificate additions.
-- Unexpected application owners.
-- Unusual permission or consent changes.
-- Initiating identity, target application, result and correlation ID.
+**What this query does:** Shows selected changes made to applications.
 
-**Limitations:** Audit operation names vary. Inspect actual events and expand the query to match the tenant's recorded credential, permission, consent and ownership operations.
+**What to look for:**
+- A new client secret or certificate.
+- A new application owner.
+- Changes to application permissions.
+- Who made the change and whether it was approved.
 
-**Result:** Not recorded — execution output not supplied.
+**Important:** The operation names can be different in different tenants. Check the actual audit events and adjust the query if needed.
 
-## 4. Review mailbox access activity
+**Result:** Not recorded. No query output has been shared yet.
 
-**Purpose:** Identify mailbox search and item-access events for correlation with application identity activity.
+## 4. Look for mailbox access
 
 ```kusto
 CloudAppEvents
@@ -106,19 +110,19 @@ CloudAppEvents
 | order by TimeGenerated desc
 ```
 
-**Analyst review points:**
-- Whether access was performed by a user or application identity.
-- Unusual mailbox searches or item access.
-- Source IP, user-agent and timing compared with expected integration behaviour.
-- Whether the activity aligns with service-principal sign-ins and audit events.
+**What this query does:** Looks for mailbox search and message access events.
 
-**Limitations:** Confirm that the relevant Microsoft Defender for Cloud Apps / CloudAppEvents data is ingested and that the table's schema contains the projected fields. Mailbox access is not, by itself, proof of exfiltration.
+**What to look for:**
+- Which user or application accessed the mailbox.
+- Searches or access that are not part of normal work.
+- Unexpected IP addresses or user agents.
+- Whether the time matches suspicious application sign-ins.
 
-**Result:** Not recorded — execution output not supplied.
+**Important:** Check that the CloudAppEvents data is connected and that these fields are available. Mailbox access alone does not prove that data was stolen.
 
-## 5. Construct an event timeline
+**Result:** Not recorded. No query output has been shared yet.
 
-**Purpose:** Combine service-principal sign-ins and selected application changes into a chronological view.
+## 5. Put sign-ins and application changes in time order
 
 ```kusto
 let StartTime = ago(7d);
@@ -147,57 +151,58 @@ union Signins, AppChanges
 | order by TimeGenerated asc
 ```
 
-**Timeline fields to capture:**
+**What this query does:** Combines sign-in events and selected application changes, then sorts them by time.
 
-| Field | Record |
+**Important:** This is only part of a timeline. It does not include mailbox events. Use application IDs, service-principal IDs, timestamps and other available details to compare events. Events happening close together do not automatically mean one caused the other.
+
+### Record your findings
+
+| Field | What to write |
 |---|---|
-| Timestamp | Event date and time, including timezone |
-| Event | Sign-in, application change or mailbox activity |
-| Actor | User, service principal or application identity |
-| Source IP | Origin address, if available |
-| Evidence | Relevant event details and correlation ID |
-| Assessment | Expected, suspicious or undetermined |
-| Follow-up | Validation or response action |
+| Time | When the event happened, including time zone |
+| Event | Sign-in, application change or mailbox access |
+| Actor | User or application identity |
+| Source IP | IP address, if available |
+| Evidence | Event details or correlation ID |
+| Assessment | Expected, suspicious or not clear |
+| Next step | What you would check next |
 
-**Limitations:** This is a partial timeline. The query does not include mailbox events and does not perform entity resolution across different log sources. Correlate using tenant, application/service-principal IDs, IP, timestamps and correlation IDs where available. Do not infer causality from time proximity alone.
+**Result:** Not recorded. No query output has been shared yet.
 
-**Result:** Not recorded — execution output not supplied.
+## 6. Lab progress
 
-## 6. Investigation workflow completed in this document
+- [x] Set the lab goal.
+- [x] Prepared a query to check sign-in logs.
+- [x] Prepared a query to review repeated application sign-ins.
+- [x] Prepared a query to review application changes.
+- [x] Prepared a query to review mailbox access.
+- [x] Prepared a query to build a partial event timeline.
+- [ ] Run the queries using approved test data.
+- [ ] Save query results and screenshots.
+- [ ] Check the table and field names in the workspace.
+- [ ] Record false alerts and missing log data.
+- [ ] Write the final investigation findings.
 
-- [x] Defined the lab objective and defensive scope.
-- [x] Prepared a service-principal telemetry availability check.
-- [x] Prepared a service-principal sign-in triage query.
-- [x] Prepared an application credential/change review query.
-- [x] Prepared a mailbox access review query.
-- [x] Prepared a partial chronological timeline query.
-- [ ] Execute queries in a test Sentinel workspace or against clearly labelled synthetic logs.
-- [ ] Record query outputs and relevant screenshots.
-- [ ] Validate table schemas, operation names and connector availability.
-- [ ] Document false positives, telemetry gaps and investigation conclusions.
-- [ ] Prepare containment recommendations based on observed evidence.
+## 7. What a SOC analyst should do if the activity is confirmed
 
-## 7. Preliminary SOC response considerations
+1. Save the sign-in, audit and mailbox logs.
+2. Find the affected applications and their permissions.
+3. Work with the application owner to change or revoke exposed credentials.
+4. Check for new secrets, certificates, owners and permissions.
+5. Review mailbox and other cloud activity.
+6. Keep watching for more unusual activity after the credentials are changed.
 
-If suspicious application credential activity is confirmed in a real tenant:
-1. Preserve relevant sign-in, audit, Graph and mailbox evidence.
-2. Identify affected application registrations, service principals, permissions and credentials.
-3. Coordinate credential rotation or revocation with the application owner and vendor guidance.
-4. Review for newly added secrets/certificates, owners, permissions and consent grants.
-5. Investigate mailbox and other cloud-resource access within the affected identity's permission scope.
-6. Continue monitoring after containment and document any remaining token/session exposure.
-
-These are general response considerations, not actions performed in a production environment.
+These are suggested response steps. No production system was changed as part of this lab.
 
 ## 8. Lab conclusion
 
-This exercise prepared a Microsoft Sentinel investigation sequence for a third-party SaaS integration credential exposure scenario. It covers identity sign-ins, application changes, mailbox access and timeline construction.
+We have prepared a set of Microsoft Sentinel queries for an Ivanti-style cloud credential incident. They cover application sign-ins, application changes, mailbox access and a partial event timeline.
 
-**Current conclusion:** No incident finding can be made from this lab yet because no query results or telemetry evidence have been recorded. The next step is to execute the queries using authorised test data, validate the schemas, and document observed results separately from simulated examples.
+**We cannot yet say whether the queries found suspicious activity.** We need to run them on approved test data and record the results first.
 
 ## References
 
-- Microsoft Security Research — Ivanti integration credential campaign analysis:  
+- Microsoft Security Research — Ivanti integration credential campaign:  
   https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/
 - Ivanti — IT Service Management Security Incident:  
   https://hub.ivanti.com/s/article/Ivanti-IT-Service-Management-Security-Incident?language=en_US
