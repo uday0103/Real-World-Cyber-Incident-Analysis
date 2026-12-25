@@ -1,23 +1,23 @@
 # Incident 03 — Orlen Cyberattack: Practical SOC Lab
 
 > **Lab type:** Defensive ransomware investigation  
-> **Platform:** Microsoft Sentinel / Microsoft Defender XDR (or a local sample dataset)  
+> **Platform:** Microsoft Sentinel / Microsoft Defender XDR, or a local sample dataset  
 > **Data:** Synthetic or authorised lab telemetry only  
-> **Status:** Planned — record your own query outputs before marking tasks complete
+> **Status:** Planned — save your own query results before marking tasks complete
 
 ## Lab objective
 
-Practise how a SOC analyst can review endpoint events, identify unusual file activity, investigate process execution and build a short incident timeline.
+Practise how a SOC analyst can review endpoint events, find unusual file activity, investigate process execution and build a short incident timeline.
 
-This lab is inspired by public reporting about the December 2026 ORLEN incident. It does not use ORLEN's internal logs and does not recreate the actual attack.
+This lab is based on public reporting about the December 2026 ORLEN incident. It does not use ORLEN's internal logs and does not recreate the actual attack.
 
 ## Safety rules
 
-- Use synthetic data or a lab tenant you are authorised to access.
+- Use synthetic data or a lab tenant that you are authorised to access.
 - Do not connect to or scan production energy or OT systems.
 - Do not run ransomware or destructive code.
 - Do not disable endpoint protection or delete backups.
-- Treat high event counts as investigation leads, not proof of malicious activity.
+- Treat high event counts as leads for investigation, not proof of malicious activity.
 
 ## Step 1 — Check endpoint telemetry
 
@@ -27,11 +27,11 @@ In Microsoft Sentinel, confirm that your workspace receives Microsoft Defender f
 - DeviceProcessEvents
 - DeviceNetworkEvents
 
-If the tables are not available, note which connector or sample data is missing. Do not report an empty result as proof that no activity occurred.
+If the tables are not available, record which connector or sample data is missing. An empty result does not prove that no suspicious activity occurred.
 
 ## Step 2 — Review high-volume file activity
 
-Run this query to find devices and processes generating many file events:
+Run this query to find devices and processes that generate many file events:
 
 ```kusto
 DeviceFileEvents
@@ -47,10 +47,11 @@ DeviceFileEvents
 ```
 
 **Questions**
+
 1. Which device generated the most file events?
 2. Which account and process were involved?
-3. What file paths or file extensions appear in the detailed events?
-4. Could the activity be caused by a normal application or backup process?
+3. Which file paths or extensions appear in the detailed events?
+4. Could a normal application or backup process explain the activity?
 
 Save the query output or a screenshot.
 
@@ -69,16 +70,17 @@ DeviceProcessEvents
 ```
 
 **Questions**
-1. Which process started the command-line tool?
-2. Does the command line match an approved administrative task?
-3. Does the process activity happen near the unusual file events?
-4. What additional evidence would you need before escalating?
 
-The use of PowerShell or command prompt is not automatically malicious.
+1. Which process started the command-line tool?
+2. Does the command line match an approved admin task?
+3. Did this process activity happen near the unusual file events?
+4. What other evidence would you need before escalating?
+
+Using PowerShell or Command Prompt is not automatically malicious.
 
 ## Step 4 — Review network activity
 
-Replace the example device name with one from your lab results:
+Replace the example device name with a device from your lab results:
 
 ```kusto
 DeviceNetworkEvents
@@ -91,16 +93,17 @@ DeviceNetworkEvents
 ```
 
 **Questions**
-1. Are there connections that do not match the device's normal role?
-2. Which process initiated each connection?
-3. Do the timestamps line up with the file and process events?
-4. What enrichment or approved threat-intelligence source would help assess the destination?
 
-Do not label a destination malicious without supporting evidence.
+1. Are there connections that do not match the device's normal role?
+2. Which process started each connection?
+3. Do the timestamps match the file and process events?
+4. What additional information would help you assess the destination?
+
+Do not label a destination as malicious without supporting evidence.
 
 ## Step 5 — Build an event timeline
 
-Use the relevant events from the previous steps:
+Use relevant events from the previous steps:
 
 | Time (UTC) | Device | User | Event | Evidence / analyst note |
 |---|---|---|---|---|
@@ -115,22 +118,22 @@ Keep the timeline factual. Separate what the logs show from your interpretation.
 Answer these questions in your lab notes:
 
 1. What activity looks unusual?
-2. What normal explanation could account for it?
-3. What evidence supports or weakens the ransomware hypothesis?
+2. What normal activity could explain it?
+3. What evidence supports or weakens the ransomware theory?
 4. Which systems or business services might be affected?
 5. What would you investigate next?
 6. Which team should approve containment actions?
 
-Do not conclude that ransomware is present based on file-event volume alone.
+Do not conclude that ransomware is present based only on file-event volume.
 
 ## Step 7 — Draft a safe response plan
 
-- Confirm the affected device and business owner.
+- Confirm the affected device and its business owner.
 - Preserve relevant endpoint, identity and network evidence.
-- Escalate confirmed malicious activity through the incident process.
-- Isolate affected IT assets only with the appropriate approval.
-- Check whether any IT-to-OT connections are involved; do not change production OT systems without specialist approval.
-- Verify backup protection and recovery readiness.
+- Escalate confirmed malicious activity through the incident-response process.
+- Isolate affected IT assets only with the right approval.
+- Check whether IT-to-OT connections are involved. Do not change production OT systems without specialist approval.
+- Check backup protection and recovery readiness.
 - Monitor systems after recovery.
 
 ## Lab progress checklist
@@ -151,9 +154,9 @@ Complete this section only after you have run the queries and reviewed the resul
 
 **What I observed:** [Add your actual findings.]
 
-**What remains unclear:** [List evidence you still need.]
+**What remains unclear:** [List the evidence you still need.]
 
-**My assessment:** [State whether the available lab evidence supports further investigation. Do not claim ransomware unless the evidence supports it.]
+**My assessment:** [State whether your lab evidence supports further investigation. Do not claim ransomware unless the evidence supports it.]
 
 **Evidence saved:** [List query outputs, screenshots or sample files.]
 
