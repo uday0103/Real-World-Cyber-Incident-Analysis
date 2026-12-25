@@ -1,87 +1,100 @@
-# Incident 02 — Ivanti Commercial ITSM Cloud Security Incident
+# Incident 02 — Ivanti ITSM Cloud Security Incident
 
 **Incident ID:** TL-2026-003  
 **Research date:** 25 December 2026  
-**Scope:** Independent SOC-oriented analysis based on public reporting and vendor / Microsoft guidance.
+**Purpose:** Learn how a SOC team can investigate exposed cloud application credentials.
 
-> **Evidence note:** This report is a public-source analysis. It is not an investigation of Ivanti or any customer tenant. Confirmed observations, analyst interpretation, and lab exercises are separated below. The campaign remains under investigation; details may change.
+> **Important:** This report uses public information. I did not investigate Ivanti's systems or any customer's Microsoft 365 tenant. I separate facts reported by sources from my own analysis. The investigation was still developing when this report was prepared.
 
-## 1. Executive summary
+## 1. Summary
 
-In December 2026, Ivanti suspended its commercial IT Service Management (ITSM) cloud environments after confirming that a database containing credentials customers had shared with ITSM was accessed. Microsoft tracked related activity as **Storm-3429**. Microsoft reported that the actor used exposed application credentials associated with Ivanti integrations to sign in to customer Microsoft Entra ID tenants, perform Microsoft Graph reconnaissance, search selected mailboxes, and, in some tenants, add credentials to other applications for continued access.
+In December 2026, Ivanti stopped its commercial IT Service Management (ITSM) cloud service after finding that someone had accessed a database containing credentials shared by customers.
 
-This is a third-party credential-exposure and cloud identity incident. It should not be described as a confirmed zero-day exploitation event: Ivanti said it did not believe a zero-day vulnerability was involved in the campaign.
+Microsoft linked related activity to a group it tracks as **Storm-3429**. Microsoft reported that the attackers used exposed application credentials connected to Ivanti integrations to access some customer Microsoft Entra ID tenants.
 
-## 2. What is confirmed in public sources?
+Microsoft also reported that the attackers searched directory information and mailboxes. In some customer environments, they added new credentials to other applications. This could help an attacker keep access.
 
-- Ivanti confirmed access to a database containing credentials customers shared with Ivanti ITSM and suspended its ITSM cloud environments while investigating.
-- Microsoft observed service-principal sign-ins using client secrets associated with Ivanti integrations beginning 18 December 2026.
-- Microsoft observed Microsoft Graph reconnaissance, including queries for users, groups, directory roles, applications, service principals and, where permissions allowed, managed devices.
-- Microsoft observed mailbox searches for credential-related terms and retrieval of selected messages.
-- In multiple tenants, Microsoft observed attempts to add client secrets or certificates to other applications; some additions succeeded and were later used to sign in.
-- In some environments, where permissions allowed, the actor accessed Azure storage account keys and AKS cluster credentials.
-- Ivanti reported that credentials stored in ITSM should be considered compromised and rotated. It also reported customer attempts to use harvested credentials.
+This case is about exposed third-party credentials and cloud identity security. It should not be called a confirmed zero-day attack. Ivanti said it did not believe a zero-day vulnerability was involved.
 
-Sources: Microsoft Security Research (22 Dec 2026); Ivanti security incident advisory; NHS England Digital alert (22 Dec 2026).
+## 2. What public sources reported
 
-## 3. High-level timeline
+- Ivanti confirmed that a database containing credentials shared by ITSM customers had been accessed.
+- Ivanti stopped its ITSM cloud service while it investigated.
+- Microsoft saw sign-ins using application secrets linked to Ivanti integrations from 18 December 2026.
+- Microsoft saw requests for information about users, groups, roles, applications and service principals in customer Entra tenants.
+- Microsoft saw searches for credential-related information in some mailboxes and access to selected messages.
+- In several tenants, Microsoft saw attempts to add new secrets or certificates to other applications. Some of these changes succeeded and were later used to sign in.
+- In some environments, the attackers accessed Azure storage account keys and AKS cluster credentials where the application had enough permission.
+- Ivanti advised customers to treat credentials stored in ITSM as exposed and rotate them.
 
-| Date (2026) | Publicly reported event |
+These are findings reported by the sources. They do not mean that every action happened in every affected customer environment.
+
+## 3. Reported timeline
+
+| Date (2026) | Reported activity |
 |---|---|
-| 17 Dec | Ivanti reported first suspicious activity in its WAZ environment. |
-| 18 Dec | Microsoft observed the earliest successful service-principal sign-in in an affected tenant. |
-| 18–21 Dec | Microsoft observed credential additions to other applications in multiple tenants. |
-| 20 Dec | Ivanti observed activity in additional environments and suspended cloud ITSM service. |
-| 21–22 Dec | Ivanti published its advisory and updated credential-rotation guidance; Microsoft published campaign analysis. |
+| 17 Dec | Ivanti reported the first suspicious activity in its WAZ environment. |
+| 18 Dec | Microsoft saw the first successful service-principal sign-in in an affected tenant. |
+| 18–21 Dec | Microsoft saw new application credentials added in more than one tenant. |
+| 20 Dec | Ivanti found activity in more environments and stopped its cloud ITSM service. |
+| 21–22 Dec | Ivanti and Microsoft published security updates and guidance. |
 
-Timeline is based on vendor and Microsoft reporting; it is not a complete incident chronology for every affected customer.
+This is a short timeline from public reports. It is not a complete timeline for every customer.
 
-## 4. Technical context: why integration credentials matter
+## 4. Why application credentials matter
 
-ITSM platforms commonly integrate with identity, email, endpoint management and business applications. A customer may register an application in its own Microsoft Entra tenant and provide its client ID, tenant ID and client secret to the SaaS platform.
+Companies often connect ITSM tools to email, identity systems and other business applications.
 
-A service principal can authenticate as an application rather than as an interactive user. Application-permission sign-ins do not produce a user MFA prompt. The application can access resources within the permissions granted to it. Therefore:
-- A compromised client secret can allow app-only authentication.
-- Broad application permissions can increase the impact.
-- User-focused MFA controls do not, by themselves, protect app-only service-principal sign-ins.
-- The customer tenant owner must review and rotate credentials for applications registered in that tenant.
+For example, a company may create an application in Microsoft Entra ID and give its client ID, tenant ID and client secret to an ITSM service. The service uses these details to connect to the company's systems.
 
-Do not assume every integration had the same permissions or exposure. Actual access depends on each tenant's configuration.
+A **service principal** is the identity an application uses to sign in and access resources.
 
-## 5. Attack-chain analysis
+Important points:
+- If an application secret is stolen, someone else may be able to sign in as that application.
+- The application can access the data and services allowed by its permissions.
+- A user MFA prompt does not normally protect an app-only sign-in in the same way it protects a person signing in.
+- Companies should review and rotate credentials shared with third-party services.
+- The risk depends on the permissions and settings of each customer environment.
 
-1. **Credential exposure:** Ivanti confirmed access to a database holding customer-shared credentials.
-2. **Cloud identity access:** Microsoft observed sign-ins to customer Entra tenants using client secrets associated with Ivanti applications.
-3. **Discovery:** Microsoft Graph requests enumerated tenant users, groups, roles, applications, service principals and, where permitted, devices.
-4. **Persistence attempts:** The actor attempted to add secrets and certificates to other applications/service principals. Microsoft confirmed successful changes in multiple tenants.
-5. **Collection:** The actor searched mailboxes for credential-related terms and retrieved selected messages.
-6. **Additional cloud access:** In some tenants with relevant permissions, Microsoft observed access to storage account keys and AKS cluster credentials.
+## 5. Reported attack steps
 
-This is a synthesis of Microsoft-observed activity, not a claim that every stage occurred in every customer tenant.
+1. **Credential database accessed:** Ivanti confirmed that a database holding customer-shared credentials was accessed.
+2. **Application sign-ins:** Microsoft saw sign-ins to customer Entra tenants using secrets linked to Ivanti integrations.
+3. **Directory searches:** Microsoft saw requests for information about users, groups, roles and applications.
+4. **New credentials added:** Microsoft saw attempts to add secrets or certificates to other applications. Some changes succeeded.
+5. **Mailbox searches:** Microsoft saw searches for credential-related information and access to selected messages.
+6. **Other cloud resources:** In some tenants, Microsoft saw access to storage keys and AKS credentials.
 
-## 6. SOC investigation priorities
+This list combines activity reported by Microsoft. It does not prove that every step happened in every tenant.
 
-### Identity and application telemetry
-- Review Entra service-principal sign-in logs from 17 December 2026 onward.
-- Identify Ivanti-related enterprise applications and customer-created app registrations used for ITSM integrations.
-- Compare source IPs, sign-in outcomes, resources and timestamps with expected integration behaviour.
-- Investigate repeated failed client-secret attempts across multiple applications, including errors for invalid or expired secrets.
-- Do not treat a foreign IP address, cloud-hosted IP, or scripted user-agent alone as proof of compromise.
+## 6. What a SOC analyst should check
 
-### Audit and Microsoft Graph telemetry
-- Review Entra audit logs for newly added client secrets, certificates, owners, app-role assignments and consent grants.
-- Review Microsoft Graph activity logs for unusual directory enumeration and mailbox search/retrieval.
-- Review Exchange mailbox audit records, including MailItemsAccessed, and inspect inbox rules, forwarding and delegated permissions.
-- Where applicable, review Azure Activity logs, Storage account key operations, AKS credential requests and Key Vault access attempts.
+### Sign-in activity
+- Review service-principal sign-in logs from 17 December 2026 onward.
+- Find applications used to connect Ivanti ITSM to the customer tenant.
+- Check sign-in time, source IP, result and target resource.
+- Compare the activity with the normal behaviour of the application.
+- Do not call a sign-in malicious only because it came from another country or a cloud-hosted IP address.
 
-### Evidence preservation
-Export relevant Entra sign-in and audit logs, Microsoft Graph activity logs, Microsoft Purview audit records and Exchange mailbox audit data before retention windows expire. Microsoft notes that Entra sign-in log retention varies by licence; Graph activity logs are available only from the time diagnostic collection was enabled.
+### Application changes
+- Check for new client secrets and certificates.
+- Check whether application owners or permissions changed.
+- Check who made each change and whether it was approved.
+- Review new permission grants and admin consent.
 
-## 7. Illustrative detection logic
+### Mailbox and cloud activity
+- Review mailbox searches and message access.
+- Check inbox rules, forwarding settings and delegated access.
+- Where logs are available, review Azure storage key access, AKS credential requests and Key Vault activity.
 
-The queries below are **starting points for a lab**, not guaranteed detections. Validate table names, columns, ingestion, retention and normal application behaviour in the target tenant. Microsoft publishes more complete hunting queries in its campaign analysis.
+### Save the evidence
+Keep copies of sign-in logs, audit logs, Microsoft Graph activity and mailbox audit records. Check log retention because older records may no longer be available. Microsoft Graph activity logs are only available if collection was enabled.
 
-### Microsoft Sentinel / Log Analytics — suspicious service-principal sign-ins
+## 7. Example detection queries
+
+These queries are starting points for learning. They are not confirmed detections for this incident. Check that the tables and columns exist in your workspace. Adjust the queries to match your data.
+
+### Microsoft Sentinel — repeated application sign-ins
 
 ```kusto
 AADServicePrincipalSignInLogs
@@ -97,9 +110,9 @@ AADServicePrincipalSignInLogs
 | order by Attempts desc
 ```
 
-**Purpose:** identify repeated service-principal authentication activity for triage. This query is intentionally broad; it does not establish maliciousness or correlate across all applications by source IP. Confirm the schema and result-code semantics in your workspace.
+**What it does:** Groups application sign-ins by source IP and service principal. It helps an analyst find repeated activity. Three attempts is only a review threshold; it does not prove an attack.
 
-### Microsoft Sentinel — application credential changes
+### Microsoft Sentinel — application changes
 
 ```kusto
 AuditLogs
@@ -114,9 +127,9 @@ AuditLogs
 | order by TimeGenerated desc
 ```
 
-**Purpose:** surface application changes for analyst review. Operation names vary; inspect actual audit events and include credential/certificate additions, owners, permissions and consent changes.
+**What it does:** Shows selected application changes for review. The exact operation names may be different in your tenant. Check the events in your own logs.
 
-### Splunk SPL — service-principal sign-in review
+### Splunk — review application sign-ins
 
 ```spl
 index=azure sourcetype="azure:monitor:aad"
@@ -133,65 +146,72 @@ index=azure sourcetype="azure:monitor:aad"
 | sort - attempts
 ```
 
-**Purpose:** illustrative aggregation only. Adapt the sourcetype, event category and field names to the actual Splunk add-on and data model. Confirm whether successful/failed outcomes are represented by ResultType or another field.
+**What it does:** Groups sign-in events for review. The index, source type, category and field names depend on how Splunk receives your data. Update them to match your setup.
 
-## 8. MITRE ATT&CK mapping — provisional
+## 8. MITRE ATT&CK mapping
 
-| Technique | Why it may apply | Confidence / boundary |
+These are the techniques that may match the activity described in public reports.
+
+| Technique | Simple explanation | Why it may apply |
 |---|---|---|
-| T1078.004 — Valid Accounts: Cloud Accounts | Stolen application credentials were used for cloud service-principal authentication. | High for cloud-account credential abuse; map the exact application identity carefully. |
-| T1098.001 — Additional Cloud Credentials | Microsoft observed secrets/certificates added to other applications or service principals. | High where successful credential additions were observed. |
-| T1087.004 — Account Discovery: Cloud Account | Microsoft Graph was used to enumerate users and cloud directory information. | High for reported discovery activity. |
-| T1526 — Cloud Service Discovery | Applications, service principals and cloud resources were enumerated. | Candidate mapping; retain only where the observed actions meet the technique definition. |
-| T1114.002 — Remote Email Collection | Microsoft reported mailbox searches and retrieval of selected messages through cloud APIs. | Candidate mapping; confirm exact technique fit against the observed collection method. |
+| T1078.004 — Valid Accounts: Cloud Accounts | Using a valid cloud account or application identity. | Exposed application credentials were used to sign in. |
+| T1098.001 — Additional Cloud Credentials | Adding another secret or certificate to a cloud application. | Microsoft reported that new application credentials were added in some tenants. |
+| T1087.004 — Account Discovery: Cloud Account | Finding users and accounts in a cloud directory. | Microsoft reported searches for Entra directory information. |
+| T1526 — Cloud Service Discovery | Finding cloud applications and services. | Microsoft reported searches for applications and service principals. |
+| T1114.002 — Remote Email Collection | Collecting email through a remote service. | Microsoft reported mailbox searches and access to selected messages. |
 
-Mapping reference: https://attack.mitre.org/  
-Do not add techniques for malware execution, ransomware, or endpoint compromise: the public reporting cited here does not establish those actions in this campaign.
+Some mappings need to be checked against the exact activity in each tenant. Do not add malware or ransomware techniques: the public reports used for this analysis do not confirm those actions in this campaign.
 
-## 9. Containment and remediation priorities
+Reference: https://attack.mitre.org/
 
-1. Identify all credentials shared with Ivanti ITSM and rotate them, prioritising email/collaboration and identity integrations.
-2. Disable affected service-principal sign-in where necessary to stop new token issuance; preserve the application configuration and evidence rather than deleting it immediately.
-3. Review all applications in the tenant for unauthorised secrets, certificates, owners, permissions and consent grants—not only applications named Ivanti.
-4. Review mailbox access and rotate additional credentials that may have been exposed in accessed messages.
-5. Reduce application permissions to the minimum required; scope mailbox access to specific mailboxes where possible.
-6. Consider Conditional Access for workload identities for supported single-tenant applications, after validating expected source IPs and testing in report-only mode.
-7. Confirm the vendor has addressed the exposure before restoring integrations; continue monitoring after credential rotation because previously issued tokens may remain valid until expiry.
+## 9. Response and recovery steps
 
-Follow current Ivanti and Microsoft guidance before making production changes.
+1. Find all credentials that were shared with Ivanti ITSM.
+2. Work with the application owners to rotate or revoke exposed credentials.
+3. Review applications for secrets, certificates, owners or permissions that were added without approval.
+4. Check mailbox activity and review other credentials that may have been exposed in messages.
+5. Give applications only the permissions they need.
+6. Use workload identity security controls where supported. Test policy changes before applying them.
+7. Follow Ivanti and Microsoft guidance before reconnecting integrations.
+8. Continue monitoring after credential rotation. Check whether any existing sessions or tokens may still be active.
 
-## 10. Practical lab exercise
+These are general response steps. They are not actions taken by me in a live customer system.
 
-Use a test Microsoft Entra tenant or synthetic log dataset. Do not test against real customer tenants or use real exposed credentials.
+## 10. Practical learning exercise
 
-- Create synthetic service-principal sign-in events with normal and unusual source IP patterns.
-- Create synthetic audit events for app secret/certificate additions.
-- Create Graph activity events for directory enumeration and mailbox search.
-- Run the detection queries and document expected matches, false positives and missing telemetry.
-- Write a short incident timeline and recommend containment actions.
-- Record which logs were unavailable and how that affects confidence.
+Use a test Microsoft Entra tenant or made-up log data. Do not use real customer credentials or test against a real customer tenant.
 
-**Evidence to capture:** sample synthetic events, query output, triage notes, limitations and remediation checklist. Label all lab data as simulated.
+- Create sample service-principal sign-in events.
+- Create sample audit events for new application secrets or certificates.
+- Create sample events for directory searches and mailbox access.
+- Run the example queries.
+- Record which events the queries find.
+- Note normal activity that could create false alerts.
+- Write a short timeline and response plan.
+- Clearly mark all made-up data as simulated.
 
-## 11. Key lessons for SOC teams
+**Save as evidence:** sample logs, query output, screenshots, investigation notes and lessons learned.
 
-- SaaS integrations are part of the organisation's identity attack surface.
-- Service principals and workload identities need monitoring alongside human accounts.
-- MFA for users does not protect every app-only authentication flow.
-- Excessive application permissions can turn a single exposed secret into broad data access.
-- Credential rotation must include secrets stored by third parties and credentials discovered in accessed mailboxes.
-- Audit logs and Graph activity logs are essential for understanding what an application identity accessed.
+## 11. Main lessons
+
+- Third-party tools can be part of a company's identity security risk.
+- Monitor application identities as well as user accounts.
+- User MFA does not protect every application sign-in.
+- Too many application permissions can increase the damage from a stolen secret.
+- Rotate credentials shared with vendors.
+- Keep and review sign-in, audit and mailbox logs.
 
 ## 12. Sources
 
-1. Microsoft Security Research, “Storm-3429 uses AOFs and targets Ivanti integration credentials for Microsoft Graph reconnaissance and mailbox access” (22 Dec 2026):  
+1. Microsoft Security Research, campaign analysis (22 Dec 2026):  
    https://www.microsoft.com/en-us/security/blog/2026/12/22/storm-3429-aofs-targets-ivanti-integration-credentials-microsoft-graph-reconnaissance-mailbox-access/
-2. Ivanti, “Ivanti IT Service Management Security Incident”:  
+2. Ivanti, IT Service Management Security Incident:  
    https://hub.ivanti.com/s/article/Ivanti-IT-Service-Management-Security-Incident?language=en_US
-3. NHS England Digital, “Customers Breached Following Ivanti IT Service Management (ITSM) Cloud Breach” (22 Dec 2026):  
+3. NHS England Digital, security alert (22 Dec 2026):  
    https://digital.nhs.uk/cyber-alerts/2026/cc-4928
-4. Help Net Security, “AI-driven attack forces Ivanti to shut down its cloud ITSM platform” (23 Dec 2026):  
+4. Help Net Security, incident report (23 Dec 2026):  
    https://www.helpnetsecurity.com/2026/12/23/ivanti-cloud-itsm-ai-attack-stolen-credentials/
 
 ---
-**Analyst scope statement:** This document is an independent learning analysis based on public reporting. It does not claim access to Ivanti internal systems or affected customer telemetry. Confirmed public observations are distinguished from analyst hypotheses and simulated lab work.
+
+**About this report:** This is my independent learning analysis based on public reports. I did not access Ivanti's internal systems or customer logs. The detection queries are examples and have not been confirmed as tested incident-specific rules.
