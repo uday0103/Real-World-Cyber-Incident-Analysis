@@ -166,3 +166,24 @@ Complete this section only after you have run the queries and reviewed the resul
 - [Microsoft Defender XDR advanced hunting](https://learn.microsoft.com/defender-xdr/advanced-hunting-overview)
 - [ORLEN incident reporting — Reuters](https://www.reuters.com/business/energy/polands-orlen-confirms-cyberattack-halts-gas-trading-exchange-2026-12-17/)
 - [Polskie Radio — recovery update](https://www.polskieradio.pl/395/7786/Artykul/3765310,polands-orlen-restores-operations-at-all-fuel-depots-after-cyberattack)
+
+## Reproducible Exercise — Synthetic Endpoint Timeline
+
+The Defender XDR queries above require connected endpoint telemetry. Use this self-contained dataset to practise the investigation sequence without ORLEN data or a live endpoint.
+
+```kusto
+let Events = datatable(TimeGenerated:datetime, DeviceName:string, Account:string, EventType:string, Detail:string)
+[
+ datetime(2026-12-25T10:00:00Z), "LAB-ENDPOINT-03", "analyst-lab", "Process", "powershell.exe started by explorer.exe",
+ datetime(2026-12-25T10:02:00Z), "LAB-ENDPOINT-03", "analyst-lab", "File", "Multiple files modified by backup-agent.exe",
+ datetime(2026-12-25T10:04:00Z), "LAB-ENDPOINT-03", "analyst-lab", "Network", "backup-agent.exe connected to approved backup host",
+ datetime(2026-12-25T10:08:00Z), "LAB-ENDPOINT-03", "analyst-lab", "Process", "UnknownTool.exe started from Downloads",
+ datetime(2026-12-25T10:09:00Z), "LAB-ENDPOINT-03", "analyst-lab", "Network", "UnknownTool.exe connected to 203.0.113.88"
+];
+Events
+| order by TimeGenerated asc
+```
+
+**Expected synthetic result:** Five events appear in timestamp order. The backup-agent activity has an explicit benign explanation in the sample; the unknown tool and external connection require validation. The sample does not establish ransomware, data theft or compromise of an energy/OT system.
+
+**Evidence to save:** Timeline screenshot and a short assessment separating observed events from hypotheses.
