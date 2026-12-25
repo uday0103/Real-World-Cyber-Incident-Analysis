@@ -29,7 +29,7 @@ Each incident analysis follows a simple, consistent structure:
 
 | Incident | Topic | Status |
 |---|---|---|
-| Incident 01 | To be added | Planned |
+| [Incident 01](Incident-01/findings.md) | Cisco ASA/FTD VPN Web Server RCE (CVE-2026-131524) | Completed |
 | Incident 02 | To be added | Planned |
 | Incident 03 | To be added | Planned |
 
