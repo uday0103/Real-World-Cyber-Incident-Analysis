@@ -13,173 +13,175 @@
 
 ## Executive summary
 
-Cisco disclosed CVE-2026-131524 on 16 December 2026. The vulnerability is a heap-based buffer overflow (CWE-122) in the VPN web server of Cisco Secure Firewall ASA and FTD software. A remote, unauthenticated attacker may send crafted HTTP requests to a vulnerable device. Successful exploitation could cause a denial of service or arbitrary code execution with root privileges.
+Cisco published details of CVE-2026-131524 on 16 December 2026. It is a heap-based buffer overflow (CWE-122) in the VPN web server used by Cisco Secure Firewall ASA and FTD software.
 
-Cisco stated that its Product Security Incident Response Team (PSIRT) became aware of active exploitation in November 2026. Exposure depends on both the software release and the relevant VPN configuration; the presence of an ASA or FTD device alone does not establish vulnerability.
+An attacker does not need to log in to send a specially crafted HTTP request to an affected device. If the device is vulnerable, the attack could cause a denial of service or allow the attacker to run code with root privileges.
 
-**Priority recommendation:** Identify potentially affected devices, validate their exact software builds and VPN configuration against Cisco's advisory and Software Checker, and upgrade to a fixed release. Cisco states that no workaround addresses this vulnerability.
+Cisco said its Product Security Incident Response Team (PSIRT) knew about active exploitation in November 2026. A device is not automatically vulnerable just because it runs ASA or FTD software. The exact software release and VPN configuration must also match Cisco's affected-product guidance.
 
-## 1. Incident facts and classification
+**Main action:** Find all potentially affected devices. Check their exact software builds and VPN settings using Cisco's advisory and Software Checker. Then upgrade to a fixed release. Cisco says there is no workaround that fixes this vulnerability.
 
-| Attribute | Assessment |
+## 1. Incident facts
+
+| Attribute | Details |
 |---|---|
 | CVE | CVE-2026-131524 |
-| Vulnerability class | Heap-based buffer overflow |
+| Vulnerability type | Heap-based buffer overflow |
 | CWE | CWE-122 |
-| CVSS | 10.0 — Critical (CVSS 3.1) |
+| Severity | 10.0 — Critical (CVSS 3.1) |
 | Affected products | Cisco Secure Firewall ASA Software and Cisco Secure FTD Software |
-| Vulnerable component | VPN web server |
+| Affected component | VPN web server |
 | Attack vector | Network |
-| Privileges required | None |
-| User interaction | None |
-| Reported impact | Denial of service or arbitrary code execution as root |
+| Authentication required | No |
+| User interaction required | No |
+| Possible impact | Denial of service or code execution as root |
 | Exploitation status | Cisco reported awareness of active exploitation in November 2026 |
-| Workaround | None that addresses the vulnerability |
-| Disclosure date | 16 December 2026 |
+| Workaround | No workaround addresses the vulnerability |
+| Advisory date | 16 December 2026 |
 
-**Classification:** This report analyses a publicly disclosed vulnerability with reported active exploitation. It is not a post-mortem of one named victim organisation, and no victim-specific compromise is asserted.
+**Scope:** This report studies a public vulnerability advisory. It is not a report about a confirmed attack on a named organisation. I do not claim that a particular customer was compromised.
 
 ## 2. What happened?
 
-The VPN web server contains an internal buffer-handling flaw. According to Cisco, an attacker can send crafted HTTP requests to an affected device without authenticating first. Depending on the result, exploitation may crash the device or permit arbitrary code execution as root.
+The VPN web server has a flaw in how it handles data in memory. An attacker can send specially crafted HTTP requests to an affected device without logging in first. The attack could crash the device or, in some cases, allow code execution with root privileges.
 
-The public advisory confirms the vulnerability, potential impact and Cisco's awareness of active exploitation. It does not publish a complete attack chain, named threat actor, victim-specific timeline, forensic artefacts or a confirmed set of CVE-specific indicators of compromise (IOCs).
+Cisco's public advisory confirms the vulnerability, its possible impact and the reported active exploitation. It does not provide a complete attack sequence, a named threat actor, a victim-specific timeline, forensic evidence or a confirmed list of indicators of compromise (IOCs).
 
-### Technical concept: heap-based buffer overflow
+### Heap-based buffer overflow in simple terms
 
-A heap is a region of memory used by a running program for dynamically allocated data. A buffer overflow occurs when a program handles data incorrectly and writes beyond the memory allocated for that buffer. Depending on the implementation and exploitability, this can cause a crash or enable code execution.
+A program uses memory to store data while it runs. Some of this memory is called the heap. A buffer overflow happens when a program writes more data than the space reserved for it. This can crash the program. In some cases, an attacker may use the flaw to run code.
 
-For this case, the important SOC takeaway is not to assume that every unusual HTTP request is an exploit. Analysts need to correlate network activity with device health, configuration changes, software exposure and other available telemetry.
+For a SOC analyst, one unusual HTTP request is not enough to confirm an attack. Check network activity together with device health, software exposure, configuration changes and other available logs.
 
 ![Conceptual attack flow](assets/attack-flow.svg)
 
-## 3. Affected technology and exposure conditions
+## 3. Affected technology and exposure
 
-The advisory identifies ASA and FTD software running an affected release with one or more vulnerable VPN configurations. The configurations below are examples from the vendor/CERT guidance; they are not, by themselves, proof that a device is vulnerable.
+Cisco's advisory identifies affected ASA and FTD software releases when they are used with certain VPN configurations. The examples below help identify relevant settings. They do not prove on their own that a device is vulnerable.
 
-| Feature | Example configuration indicator |
+| VPN feature | Example configuration |
 |---|---|
 | SSL VPN | `webvpn` and `enable <interface_name>` |
-| IKEv2 Remote Access VPN with client services | `crypto ikev2 enable <interface_name> client-services port <port_numbers>` |
+| IKEv2 Remote Access VPN client services | `crypto ikev2 enable <interface_name> client-services port <port_numbers>` |
 
-Cisco indicates that the basic configuration can be reviewed using:
+The device configuration can be reviewed with:
 
 ```text
 show running-config
 ```
 
-**Scope note:** Cisco states that Secure Firewall Management Center (FMC) software is not affected by this vulnerability. Managed ASA/FTD appliances must still be assessed individually.
+**Important:** Cisco says Secure Firewall Management Center (FMC) software is not affected. ASA and FTD devices managed by FMC still need to be checked separately.
 
-### Exposure validation checklist
+### Exposure checklist
 
-- [ ] Identify all ASA and FTD appliances, including internet-facing and remote sites.
-- [ ] Record each appliance's exact product, software train and build.
-- [ ] Review the running configuration for the relevant SSL VPN or IKEv2 client-services settings.
-- [ ] Validate the exact build and configuration using Cisco's advisory and Cisco Software Checker.
-- [ ] Record whether the device is exposed externally and whether it has been upgraded.
-- [ ] Track exceptions and devices awaiting maintenance windows.
+- [ ] Find all ASA and FTD devices, including internet-facing devices and remote sites.
+- [ ] Record each device model and its exact software release and build.
+- [ ] Check for the SSL VPN and IKEv2 settings listed in Cisco's guidance.
+- [ ] Use Cisco's advisory and Software Checker to confirm whether each device is affected.
+- [ ] Record internet exposure and current patch status.
+- [ ] Track devices that cannot be upgraded immediately and record the reason.
 
-Do not determine exposure from a version family or configuration snippet alone. Use Cisco's current product-specific assessment guidance.
+Do not decide that a device is vulnerable based only on its product name, software family or one configuration line. Follow Cisco's current guidance for the exact product and build.
 
-## 4. Attack surface and security-control assessment
+## 4. Attack surface and security controls
 
-### Relevant attack surface
+### Areas to review
 
-- Internet-reachable VPN web services on affected ASA/FTD devices.
-- Remote-access VPN interfaces using the configurations identified by Cisco.
-- The firewall management and operating environment, if successful code execution occurs.
+- VPN web services that can be reached from the internet on affected ASA/FTD devices.
+- Remote-access VPN interfaces using the settings identified by Cisco.
+- The firewall system and management environment if an attacker gains code execution.
 
-### Controls to review
+### Questions for a security review
 
-| Control area | SOC / security review question |
+| Control area | Question to ask |
 |---|---|
-| Asset inventory | Can the organisation identify every ASA/FTD appliance and its exact build? |
-| Vulnerability management | Are critical vendor advisories assessed and prioritised quickly? |
-| Exposure management | Are internet-facing VPN services known and approved? |
-| Patch management | Is there a documented process to deploy and verify fixed releases? |
-| Logging and monitoring | Are firewall events, administrative activity and network telemetry centrally available? |
-| Incident response | Can the team preserve device logs and investigate a potentially compromised firewall? |
+| Asset inventory | Do we know every ASA/FTD device and its exact software build? |
+| Vulnerability management | Are critical vendor advisories reviewed quickly? |
+| Exposure management | Do we know which VPN services are reachable from the internet? |
+| Patch management | Can we install and verify fixed software releases on time? |
+| Logging and monitoring | Are firewall events, admin activity and network logs available in the SIEM? |
+| Incident response | Can we preserve device logs and investigate a possibly compromised firewall? |
 
-**Evidence discipline:** These are control-assessment questions, not confirmed failures at a specific victim. The public sources do not establish which controls were present or absent in any individual environment.
+**Evidence note:** These are review questions, not confirmed security failures at a victim organisation. Public sources do not show which controls were in place in any specific customer environment.
 
-## 5. SOC detection and investigation workflow
+## 5. SOC detection and investigation
 
-The following workflow is a practical investigation approach for an organisation that operates potentially affected devices.
+The following is a practical workflow for a team that manages potentially affected devices.
 
 ```text
-Advisory received
-      |
-      v
-Identify ASA / FTD assets
-      |
-      v
-Validate software build and VPN configuration
-      |
-      v
-Prioritise exposed / affected devices
-      |
-      v
-Review available device and network telemetry
-      |
-      v
-Correlate crashes, configuration changes,
-administrative activity and unusual connections
-      |
-      v
-Assess evidence and determine escalation
-      |
-      v
-Preserve evidence, remediate and verify
+Receive the security advisory
+          |
+          v
+Find ASA / FTD devices
+          |
+          v
+Check software and VPN settings
+          |
+          v
+Identify affected and exposed devices
+          |
+          v
+Review device and network logs
+          |
+          v
+Correlate crashes, admin activity,
+configuration changes and connections
+          |
+          v
+Assess the evidence and escalate
+          |
+          v
+Preserve evidence, patch and verify
 ```
 
 ![SOC investigation workflow](assets/soc-workflow.svg)
 
 ### Investigation steps
 
-**Step 1 — Establish exposure**
+**Step 1 — Check exposure**
 
-Build an inventory of ASA/FTD appliances. Validate exact software builds and relevant VPN settings using Cisco's official tools. Record internet exposure and patch status.
+Create an inventory of ASA/FTD devices. Check each software build and VPN setting using Cisco's official tools. Record whether each device is reachable from the internet and whether it has been patched.
 
-**Step 2 — Review available telemetry**
+**Step 2 — Review available logs**
 
-Depending on the platform, logging configuration and retention, review:
+Depending on the device, logging settings and log retention, review:
 
 - VPN web-server and connection events.
-- Firewall system messages and unexpected crashes or restarts.
-- Administrative logins, privilege activity and configuration changes.
+- Firewall system messages, crashes and unexpected restarts.
+- Admin logins, privilege activity and configuration changes.
 - Unexpected account or access changes.
-- Network-flow and egress records for unusual connections originating from the appliance.
+- Network-flow and outbound connection records for unusual traffic from the device.
 
-**Step 3 — Correlate events**
+**Step 3 — Compare related events**
 
-Compare suspicious activity with the device's exposure window, software build, configuration and maintenance history. Correlate timestamps across firewall, SIEM, network and identity sources where available.
+Compare suspicious activity with the device's software version, VPN settings, exposure period and maintenance history. Where possible, compare timestamps across firewall, SIEM, network and identity logs.
 
-**Step 4 — Assess potential impact**
+**Step 4 — Check for possible impact**
 
-Look for multiple independent signals rather than treating a single anomaly as proof of exploitation. If compromise is suspected, follow the organisation's incident-response process, preserve relevant evidence and escalate to the firewall/security engineering team.
+Look for more than one supporting signal. A single unusual event does not prove exploitation. If compromise is suspected, follow the organisation's incident-response process, preserve evidence and contact the firewall or security engineering team.
 
-**Step 5 — Remediate and validate**
+**Step 5 — Patch and verify**
 
-Upgrade to the appropriate fixed release, verify the installed build, confirm the device's expected configuration and continue monitoring. A successful upgrade does not prove that the device was not compromised before patching.
+Install the correct fixed release. Check the installed build and confirm that the device is working as expected. Continue monitoring after the upgrade. Patching does not prove that the device was never compromised before the upgrade.
 
 ### Investigation hypotheses
 
-| Hypothesis | Evidence to seek | Interpretation |
+| What we want to check | Evidence to review | What it tells us |
 |---|---|---|
-| Device was exposed while running an affected build | Asset inventory, software version, VPN configuration, exposure records | Establishes potential exposure, not exploitation |
-| Device experienced suspicious service instability | Crash, restart and system logs | May indicate a problem; requires correlation |
-| Unauthorised administrative changes occurred | Audit logs and configuration-change records | May indicate compromise or legitimate administration |
-| Device initiated unusual outbound communication | Firewall egress logs, flow records, destination context | Requires validation against expected device behaviour |
+| Was the device exposed while using an affected build? | Asset inventory, software version, VPN settings and exposure records | Shows possible exposure, not proof of an attack |
+| Did the device have unusual service problems? | Crash, restart and system logs | May show a problem; compare with other evidence |
+| Were there unexpected admin or configuration changes? | Admin audit logs and configuration history | May indicate compromise or normal admin work |
+| Did the device make unusual outbound connections? | Firewall egress logs, flow records and destination details | Needs checking against normal device activity |
 
-**IOC limitation:** The cited public advisory does not provide a confirmed CVE-specific IOC list. Do not invent IP addresses, payload signatures, request paths or detection rules and label them as Cisco indicators.
+**IOC limitation:** The public advisory used for this report does not provide a confirmed CVE-specific IOC list. Do not make up IP addresses, payload patterns, request paths or signatures and present them as Cisco indicators.
 
-## 6. Detection engineering — illustrative SIEM queries
+## 6. SIEM query examples
 
-The examples below are starting points for reviewing firewall telemetry. They are **not validated CVE-2026-131524 signatures**. Field names and log availability depend on the organisation's connectors, parsers and device logging configuration.
+These examples can help an analyst explore firewall logs. They are **not confirmed detection rules for CVE-2026-131524**. The table names and fields may differ depending on the SIEM connector, parser and device logging settings.
 
 ### Microsoft Sentinel — KQL
 
-Example: identify Cisco firewall events in the CommonSecurityLog table and summarise activity for analyst triage.
+Example: find Cisco firewall events in the CommonSecurityLog table and summarise them for review.
 
 ```kusto
 CommonSecurityLog
@@ -193,11 +195,11 @@ CommonSecurityLog
 | order by EventCount desc
 ```
 
-**Use:** Establish a view of available Cisco firewall activity and identify event categories or sources for follow-up. Confirm the actual values populated by your connector before relying on the filters.
+**Purpose:** Get an overview of the Cisco firewall events available in the workspace. Check the actual values in your logs before using these filters.
 
 ### Splunk — SPL
 
-Example: review Cisco firewall events and identify high-volume source/destination activity for triage.
+Example: summarise Cisco firewall events by host, source, destination and action.
 
 ```spl
 index=firewall (sourcetype=*cisco* OR vendor=Cisco)
@@ -207,55 +209,55 @@ index=firewall (sourcetype=*cisco* OR vendor=Cisco)
 | sort - count
 ```
 
-**Use:** Summarise available firewall events. Adjust the index, sourcetype and field names to match the environment.
+**Purpose:** Review the firewall events available in Splunk. Change the index, sourcetype and field names to match your environment.
 
-### Detection engineering notes
+### Query notes
 
-- These queries help explore and triage available telemetry; they do not identify exploitation on their own.
-- No specific HTTP payload, URI, source IP or exploit signature is asserted here.
-- A production detection should be tested against the actual log schema, normal device behaviour and known benign events.
-- Record query version, data source, test period, expected result and false-positive considerations before deploying an analytic rule.
+- These queries help review available logs. They cannot confirm exploitation by themselves.
+- This report does not claim a specific malicious HTTP request, URI, source IP or exploit signature.
+- Test queries with your actual log fields and normal network activity before using them as detections.
+- Before deploying an analytic rule, record the data source, query version, test period, expected results and possible false positives.
 
 ## 7. MITRE ATT&CK mapping
 
-### Primary technique
+### Primary mapping
 
 | Field | Mapping |
 |---|---|
 | Tactic | TA0001 — Initial Access |
 | Technique | T1190 — Exploit Public-Facing Application |
-| Rationale | The disclosed behaviour involves unauthenticated exploitation of a network-reachable VPN web server. |
-| Confidence | High for mapping the described exploitation behaviour |
+| Reason | The reported attack targets a VPN web server that can be reached over a network, without prior authentication. |
+| Confidence | High for the behaviour described in the advisory |
 
-Official reference: [MITRE ATT&CK T1190](https://attack.mitre.org/techniques/T1190/)
+Reference: [MITRE ATT&CK T1190](https://attack.mitre.org/techniques/T1190/)
 
 ![MITRE ATT&CK mapping](assets/mitre-mapping.svg)
 
-### Mapping boundaries
+### What is not mapped
 
-Do not add post-exploitation techniques without supporting evidence. For example, process execution, file transfer, persistence or valid-account use would require separate evidence. The public advisory alone does not establish those behaviours.
+Do not add techniques for actions after initial access unless there is evidence for them. Process execution, file transfer, persistence and use of valid accounts would each need separate supporting evidence. The public advisory alone does not confirm these actions.
 
-## 8. Incident response and remediation priorities
+## 8. Response and remediation priorities
 
-| Priority | Action | Expected outcome |
+| Priority | Action | Goal |
 |---|---|---|
-| Immediate | Identify potentially affected ASA/FTD devices | Establish asset scope |
-| Immediate | Validate exact builds and VPN configurations | Confirm which devices are affected |
-| High | Upgrade to the appropriate Cisco fixed release | Remediate the vulnerability |
-| High | Review exposed devices for signs of prior compromise | Assess whether remediation alone is sufficient |
-| High | Preserve relevant logs and device evidence if compromise is suspected | Support investigation and escalation |
-| Ongoing | Centralise and review firewall administrative, system and network telemetry | Improve visibility |
-| Ongoing | Track patch completion and exceptions | Maintain remediation accountability |
+| Immediate | Find potentially affected ASA/FTD devices | Understand the asset scope |
+| Immediate | Check exact software builds and VPN settings | Confirm which devices are affected |
+| High | Upgrade to the correct Cisco fixed release | Fix the vulnerability |
+| High | Review exposed devices for signs of earlier compromise | Check whether further response is needed |
+| High | Preserve logs and device evidence if compromise is suspected | Support investigation |
+| Ongoing | Collect firewall admin, system and network logs centrally | Improve visibility |
+| Ongoing | Track patch status and open exceptions | Make sure remediation is completed |
 
-Cisco states that no workaround addresses this vulnerability. Temporary exposure-reduction measures should not be represented as a fix. Use the Cisco advisory and Software Checker to select the correct release for the exact product and build.
+Cisco says there is no workaround that fixes this vulnerability. Temporary steps to reduce exposure must not be treated as a replacement for upgrading. Use Cisco's advisory and Software Checker to select the correct release for each product and build.
 
 ## 9. Practical learning exercise
 
-**Exercise type:** Defensive configuration and investigation review  
-**Environment:** Lab notes or a provided sample configuration; no exploit activity required  
-**Status:** Learning exercise — not evidence from a real compromised firewall
+**Exercise:** Review VPN configuration and plan a defensive investigation  
+**Environment:** Lab notes or a sample configuration. No exploit activity is needed.  
+**Status:** Learning exercise. This is not evidence from a real compromised firewall.
 
-Review these example snippets:
+Review these example settings:
 
 ```text
 webvpn
@@ -266,48 +268,48 @@ webvpn
 crypto ikev2 enable outside client-services port 443
 ```
 
-Answer the following:
+Answer these questions:
 
-1. Which remote-access VPN features do the examples indicate?
-2. Why is the configuration alone insufficient to confirm vulnerability?
-3. Which additional information is required to validate exposure?
+1. Which remote-access VPN features do these examples show?
+2. Why is the configuration alone not enough to confirm vulnerability?
+3. What other details are needed to check exposure?
 4. Which log sources would you request during an investigation?
-5. Why should a device be investigated for prior compromise even after patching?
+5. Why should you check for earlier compromise even after patching?
 
-### Exercise findings
+### Exercise notes
 
-- The first example indicates SSL VPN is enabled on the outside interface.
-- The second indicates IKEv2 remote-access VPN client services are enabled on the specified interface and port.
-- The exact software build and Cisco's affected-configuration criteria are also required to assess exposure.
-- Device, administrative and network telemetry should be correlated during an investigation.
-- Patching remediates the vulnerability but does not establish that no earlier compromise occurred.
+- The first example shows SSL VPN enabled on the outside interface.
+- The second example shows IKEv2 remote-access VPN client services enabled on the listed interface and port.
+- The exact software build and Cisco's affected-configuration guidance are also needed to assess exposure.
+- During an investigation, compare device, admin and network logs.
+- Patching fixes the vulnerability. It does not prove that no earlier compromise happened.
 
 ### Knowledge check
 
-- Vulnerability type: heap-based buffer overflow.
-- Primary remediation: upgrade to a Cisco fixed software release.
-- Primary ATT&CK mapping: T1190 — Exploit Public-Facing Application.
-- Key investigation principle: validate exposure first, then assess telemetry for evidence of compromise.
+- **Vulnerability:** Heap-based buffer overflow.
+- **Main remediation:** Upgrade to a Cisco fixed software release.
+- **Primary ATT&CK mapping:** T1190 — Exploit Public-Facing Application.
+- **Key SOC lesson:** Check whether the device is affected first, then review available logs for signs of compromise.
 
-## 10. Lessons learned — SOC analyst perspective
+## 10. Key lessons for a SOC analyst
 
-1. A critical vulnerability in a public-facing security appliance can create risk before an attacker authenticates.
-2. Asset inventory and accurate software-version tracking are essential to rapid exposure assessment.
-3. VPN configuration is part of vulnerability exposure validation; product name alone is not enough.
-4. SIEM searches must be grounded in available telemetry and tested field mappings.
-5. A vulnerability advisory is not proof that a particular organisation was compromised.
-6. Remediation and compromise assessment are separate activities.
+1. A critical flaw in an internet-facing security device can be exploited without a user logging in.
+2. A correct asset inventory and software-version record help teams respond faster.
+3. VPN settings matter when checking exposure. The product name alone is not enough.
+4. SIEM queries must match the logs and fields available in the environment.
+5. A public vulnerability advisory does not prove that a specific organisation was attacked.
+6. Fixing a vulnerability and checking for earlier compromise are two separate tasks.
 
-## 11. Source references
+## 11. Sources
 
-1. [Cisco Security Advisory — CVE-2026-131524](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV) — primary vendor source for vulnerability details, affected products, exploitation status and remediation.
-2. [CERT-EU Security Advisory 2026-028](https://cert.europa.eu/publications/security-advisories/2026-028) — independent technical summary and exposure guidance.
-3. [MITRE ATT&CK — T1190](https://attack.mitre.org/techniques/T1190/) — technique reference for the primary mapping.
+1. [Cisco Security Advisory — CVE-2026-131524](https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV) — main source for the vulnerability, affected products, exploitation status and remediation.
+2. [CERT-EU Security Advisory 2026-028](https://cert.europa.eu/publications/security-advisories/2026-028) — additional technical details and exposure guidance.
+3. [MITRE ATT&CK — T1190](https://attack.mitre.org/techniques/T1190/) — reference for the ATT&CK mapping.
 
 ---
 
-## Report scope and evidence limitations
+## Scope and evidence limitations
 
-This is an independent SOC learning analysis based on public advisories and a defensive learning exercise. It does not claim access to Cisco customer environments, internal incident records, packet captures or forensic evidence. The SIEM queries are illustrative and have not been represented as tested CVE-specific detections. Confirm product-specific exposure and remediation using Cisco's current guidance.
+This report is an independent learning exercise based on public advisories and defensive analysis. I did not access Cisco customer systems, internal incident records, packet captures or forensic evidence. The SIEM queries are examples; they have not been presented as tested detections for this CVE. Always use Cisco's latest guidance to confirm exposure and choose the correct software release.
 
 *Last reviewed: 25 December 2026.*
