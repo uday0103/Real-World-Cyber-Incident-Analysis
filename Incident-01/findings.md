@@ -1,5 +1,7 @@
 # Incident 01 — Cisco ASA / FTD VPN Web Server Remote Code Execution
 
+![Incident 01 report cover](assets/report-cover.svg)
+
 > **Report type:** Public-source vulnerability and SOC investigation analysis  
 > **CVE:** CVE-2026-131524  
 > **Severity:** Critical — CVSS 3.1: 10.0  
@@ -48,6 +50,8 @@ The public advisory confirms the vulnerability, potential impact and Cisco's awa
 A heap is a region of memory used by a running program for dynamically allocated data. A buffer overflow occurs when a program handles data incorrectly and writes beyond the memory allocated for that buffer. Depending on the implementation and exploitability, this can cause a crash or enable code execution.
 
 For this case, the important SOC takeaway is not to assume that every unusual HTTP request is an exploit. Analysts need to correlate network activity with device health, configuration changes, software exposure and other available telemetry.
+
+![Conceptual attack flow](assets/attack-flow.svg)
 
 ## 3. Affected technology and exposure conditions
 
@@ -127,6 +131,8 @@ Assess evidence and determine escalation
       v
 Preserve evidence, remediate and verify
 ```
+
+![SOC investigation workflow](assets/soc-workflow.svg)
 
 ### Investigation steps
 
@@ -222,6 +228,8 @@ index=firewall (sourcetype=*cisco* OR vendor=Cisco)
 | Confidence | High for mapping the described exploitation behaviour |
 
 Official reference: [MITRE ATT&CK T1190](https://attack.mitre.org/techniques/T1190/)
+
+![MITRE ATT&CK mapping](assets/mitre-mapping.svg)
 
 ### Mapping boundaries
 
