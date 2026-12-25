@@ -39,6 +39,7 @@ Each incident analysis follows a consistent structure:
 | [Incident 07](Incident-07/findings.md) · [Lab](Incident-07/lab.md) | Optimizely Web Client-Side Supply-Chain Attack | Findings and lab documented |
 | [Incident 08](Incident-08/findings.md) · [Lab](Incident-08/lab.md) | Microsoft Entra Connect Health Tenant Metadata Exposure | Findings and lab documented |
 | [Incident 09](Incident-09/findings.md) · [Lab](Incident-09/lab.md) | Compromised Microsoft Agent Framework Packages on PyPI | Findings and lab documented |
+| [Incident 10](Incident-10/findings.md) · [Lab](Incident-10/lab.md) | Bank of India Suspected Cybersecurity Incident | Findings and lab documented |
 
 The practical labs are marked as planned until the exercises have been run and actual results or screenshots have been saved. Documentation being present does not mean the lab has been completed.
 
