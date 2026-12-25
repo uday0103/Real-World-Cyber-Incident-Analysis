@@ -269,3 +269,28 @@ Do not mark this lab complete until you have performed the exercises and recorde
 2. CERT-EU Security Advisory 2026-028: https://cert.europa.eu/publications/security-advisories/2026-028
 3. MITRE ATT&CK T1190 — Exploit Public-Facing Application: https://attack.mitre.org/techniques/T1190/
 4. Incident 01 findings report: https://github.com/uday0103/Real-World-Cyber-Incident-Analysis/blob/main/Incident-01/findings.md
+
+## Reproducible Exercise — Self-Contained KQL Dataset
+
+Run this in Microsoft Sentinel Logs or another Kusto environment. The rows are fictional and use documentation-only IP ranges.
+
+```kusto
+let VpnEvents = datatable(TimeGenerated:datetime, SrcIpAddr:string, RequestUri:string, HttpStatus:int, DeviceName:string)
+[
+ datetime(2026-12-25T08:10:00Z), "198.51.100.24", "/remote/login", 200, "LAB-VPN-01",
+ datetime(2026-12-25T08:12:00Z), "203.0.113.77", "/remote/portal", 400, "LAB-VPN-01",
+ datetime(2026-12-25T08:13:00Z), "203.0.113.77", "/remote/portal", 400, "LAB-VPN-01",
+ datetime(2026-12-25T08:14:00Z), "203.0.113.77", "/remote/session", 400, "LAB-VPN-01",
+ datetime(2026-12-25T08:16:00Z), "192.0.2.45", "/remote/login", 200, "LAB-VPN-01"
+];
+VpnEvents
+| summarize Requests=count(), ErrorResponses=countif(HttpStatus >= 400),
+            FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated),
+            Paths=make_set(RequestUri)
+    by SrcIpAddr, DeviceName
+| order by Requests desc
+```
+
+**Expected synthetic result:** 203.0.113.77 has 3 requests and 3 error responses. This is an investigation lead only; it does not prove exploitation or code execution. The other two sources each have one successful request.
+
+**Evidence to save:** Query screenshot or exported result, query date, and a note explaining why HTTP 400 responses do not establish exploit success.
